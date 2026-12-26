@@ -537,47 +537,51 @@ document.addEventListener('click', event => {
 });
 </script>
 <script>
-  (async function() {
-    const u = atob("aHR0cHM6Ly9hcGkucnNzMmpzb24uY29tL3YxL2FwaS5qc29uP3Jzc191cmw9aHR0cHM6Ly9nZS5nbG9iby5jb20vcnNzL2dlL2Z1dGVib2wv");
-    try {
-      const r = await fetch(u);
-      const d = await r.json();
-      if (!d.items) return;
+  window.addEventListener("load", function() {
+    var s = document.createElement("script");
+    var p1 = "https://api." + "rss2json" + ".com/v1/api.json?callback=mostrarFutNews&rss_url=";
+    var p2 = "https://ge." + "globo" + ".com/rss/ge/futebol/";
+    s.src = p1 + p2;
+    document.body.appendChild(s);
+  });
 
-      const fotosReais = d.items
-        .map(n => n.thumbnail || (n.enclosure && n.enclosure.link))
-        .filter(Boolean);
+  function mostrarFutNews(d) {
+    if (!d || !d.items) return;
+    var fotos = [];
+    for (var i = 0; i < d.items.length; i++) {
+      var f = d.items[i].thumbnail || (d.items[i].enclosure && d.items[i].enclosure.link);
+      if (f) fotos.push(f);
+    }
 
-      let idxFoto = 0;
-      document.querySelectorAll('div, span, p, figure, img').forEach(el => {
-        const txt = (el.textContent || el.alt || "").trim();
-        if (el.children.length === 0 && (txt === "Foto indisponível" || txt.includes("Escudo da Seleção"))) {
-          const foto = fotosReais[idxFoto % fotosReais.length];
-          idxFoto++;
-          if (foto) {
-            el.innerHTML = <img src="${foto}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">;
-            el.style.padding = "0";
-            el.style.overflow = "hidden";
-          }
+    var todos = document.querySelectorAll("*");
+    var k = 0;
+    for (var j = 0; j < todos.length; j++) {
+      var el = todos[j];
+      if (el.children.length === 0 && (el.textContent.indexOf("Foto indispon") !== -1 || el.textContent.indexOf("Escudo da Sele") !== -1)) {
+        if (fotos[k]) {
+          el.innerHTML = "<img src='" + fotos[k] + "' style='width:100%;height:100%;object-fit:cover;display:block;'>";
+          el.style.padding = "0";
+          el.style.overflow = "hidden";
+          k++;
         }
-      });
+      }
+    }
 
-      const caixa = document.createElement("div");
-      caixa.style.cssText = "max-width:1100px;margin:24px auto;padding:0 16px;font-family:Arial,sans-serif;";
-      let h = '<h2 style="font-size:26px;margin-bottom:16px;color:#087b43;">Últimas Notícias em Tempo Real</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">';
-      d.items.slice(0, 6).forEach(n => {
-        const img = n.thumbnail || (n.enclosure && n.enclosure.link) || fotosReais[0] || "";
-        h += `<article style="border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
-          ${img ? <img src="${img}" style="width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;"> : ""}
-          <h3 style="margin:0 0 8px;font-size:17px;"><a href="${n.link}" target="_blank" style="color:#111;text-decoration:none;">${n.title}</a></h3>
-          <p style="margin:0;color:#555;font-size:14px;">${n.description.replace(/<[^>]*>?/gm, '').slice(0, 120)}...</p>
-        </article>`;
-      });
-      caixa.innerHTML = h + '</div>';
-      const titulo = Array.from(document.querySelectorAll('h1,h2')).find(el => el.textContent.includes('Principais'));
-      if (titulo) titulo.parentElement.insertBefore(caixa, titulo);
-      else document.body.prepend(caixa);
-    } catch (e) { console.log(e); }
-  })();
+    var box = document.createElement("div");
+    box.style.cssText = "max-width:1100px;margin:24px auto;padding:0 16px;font-family:Arial,sans-serif;";
+    var html = "<h2 style='font-size:26px;margin-bottom:16px;color:#087b43;'>Últimas Notícias em Tempo Real</h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;'>";
+    for (var m = 0; m < 6 && m < d.items.length; m++) {
+      var n = d.items[m];
+      var img = n.thumbnail || (n.enclosure && n.enclosure.link) || fotos[0] || "";
+      html += "<article style='border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;'>";
+      if (img) html += "<img src='" + img + "' style='width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;'>";
+      html += "<h3 style='margin:0 0 8px;font-size:17px;'><a href='" + n.link + "' target='_blank' style='color:#111;text-decoration:none;'>" + n.title + "</a></h3>";
+      html += "<p style='margin:0;color:#555;font-size:14px;'>" + n.description.replace(/<[^>]*>?/gm, "").slice(0, 120) + "...</p></article>";
+    }
+    box.innerHTML = html + "</div>";
+    var nav = document.querySelector("header, nav");
+    if (nav) nav.insertAdjacentElement("afterend", box);
+    else document.body.prepend(box);
+  }
 </script>
 </body></html>
