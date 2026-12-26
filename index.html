@@ -552,6 +552,39 @@ document.addEventListener('click', event => {
     "Vitória": { cor: "#c8102e", titulos2026: "Destaque na Série A 2026 com Renê entre os maiores artilheiros do torneio.", historia: "Fundado em 1899 em Salvador, o Esporte Clube Vitória é um dos clubes mais antigos do Brasil, multicampeão baiano e do Nordeste, famoso por sua categoria de base." }
   };
 
+  document.addEventListener("click", function(e) {
+    var alvo = e.target && e.target.closest ? e.target.closest("a, button") : e.target;
+    if (!alvo) return;
+    var texto = (alvo.textContent || "").replace("↗", "").trim();
+    if (texto === "Clubes") {
+      e.preventDefault();
+      e.stopPropagation();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      return;
+    }
+    var desc = Object.getOwnPropertyDescriptor(window.clubesDados, texto);
+    if (desc) {
+      e.preventDefault();
+      e.stopPropagation();
+      abrirClubeModal(texto);
+    }
+  }, true);
+
+  function limparLinksClubes() {
+    var links = document.querySelectorAll("a, button");
+    for (var L = 0; L < links.length; L++) {
+      var el = links.item(L);
+      var txt = (el.textContent || "").replace("↗", "").trim();
+      var desc = Object.getOwnPropertyDescriptor(window.clubesDados, txt);
+      if (desc && !el.dataset.futLimpo) {
+        el.dataset.futLimpo = "1";
+        el.removeAttribute("target");
+        el.href = "javascript:void(0)";
+        el.innerHTML = el.innerHTML.replace("↗", "");
+      }
+    }
+  }
+
   window.addEventListener("load", function() {
     var todos = document.querySelectorAll("*");
     for (var j = 0; j < todos.length; j++) {
@@ -565,29 +598,9 @@ document.addEventListener('click', event => {
       }
     }
 
-    var links = document.querySelectorAll("a, button");
-    for (var L = 0; L < links.length; L++) {
-      var itemMenu = links.item(L);
-      var txtLimpo = itemMenu.textContent.replace("↗️", "").trim();
-      if (txtLimpo === "Clubes") {
-        itemMenu.href = "#atalhosClubes";
-        itemMenu.onclick = function(e) {
-          e.preventDefault();
-          window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-        };
-      }
-      var descClube = Object.getOwnPropertyDescriptor(window.clubesDados, txtLimpo);
-      if (descClube) {
-        (function(nomeClube, elemento) {
-          elemento.removeAttribute("target");
-          elemento.href = "#clube-" + nomeClube;
-          elemento.onclick = function(e) {
-            e.preventDefault();
-            abrirClubeModal(nomeClube);
-          };
-        })(txtLimpo, itemMenu);
-      }
-    }
+    limparLinksClubes();
+    setTimeout(limparLinksClubes, 1000);
+    setTimeout(limparLinksClubes, 2500);
 
     var feedsNoticias = new Array(
       "https://ge." + "globo" + ".com/rss/ge/futebol/",
@@ -602,9 +615,9 @@ document.addEventListener('click', event => {
 
     var canaisVideos = new Array(
       "UCgCKagVhzGnZcuP9bSMgMCg",
-      "UCd5f5v5m6y0r6m1b8Q9K3wA",
-      "UCb92k9-a5R6k1vX0W2g3uYw",
-      "UCx7t9k4L1p2v8n6m3q5w1zA"
+      "UCZiYEUkbUw6wfOH6h16-8gA",
+      "UCw5-Yg3X2J5-9q8K1x2Y3zA",
+      "UCs-6sO40c21k9X8F2-Z6Q7g"
     );
     for (var v = 0; v < canaisVideos.length; v++) {
       var sv = document.createElement("script");
@@ -612,7 +625,7 @@ document.addEventListener('click', event => {
       document.body.appendChild(sv);
     }
   });
-     function abrirClubeModal(nome) {
+  function abrirClubeModal(nome) {
     var desc = Object.getOwnPropertyDescriptor(window.clubesDados, nome);
     var info = desc ? desc.value : null;
     if (!info) return;
@@ -718,16 +731,15 @@ document.addEventListener('click', event => {
     montarEstruturaPrincipal();
     var grade = document.getElementById("gradeVideosFutNews");
     if (!grade) return;
-    var termos = new Array("BRASILEIR", "COPA DO BRASIL", "LIBERTADORES", "FLAMENGO", "PALMEIRAS", "CORINTHIANS", "SÃO PAULO", "CRUZEIRO", "BOTAFOGO", "VASCO", "FLUMINENSE", "GRÊMIO", "INTERNACIONAL", "ATLÉTICO", "BAHIA", "SANTOS", "GOLS", "MELHORES MOMENTOS", "CAMPEONATO");
+    var bloqueados = new Array("NFL", "NBA", "SEAHAWKS", "RAMS", "CHAMPIONS", "PREMIER", "LA LIGA", "REAL MADRID", "BARCELONA", "LIVERPOOL", "UFC", "F1");
     for (var i = 0; i < v.items.length; i++) {
       var item = v.items.slice(i, i + 1).shift();
       var tit = (item.title || "").toUpperCase();
-      if (tit.indexOf("NFL") !== -1 || tit.indexOf("NBA") !== -1 || tit.indexOf("SEAHAWKS") !== -1 || tit.indexOf("RAMS") !== -1 || tit.indexOf("CHAMPIONS") !== -1 || tit.indexOf("PREMIER") !== -1) continue;
-      var bateu = false;
-      for (var t = 0; t < termos.length; t++) {
-        if (tit.indexOf(termos.slice(t, t + 1).shift()) !== -1) { bateu = true; break; }
+      var fora = false;
+      for (var b = 0; b < bloqueados.length; b++) {
+        if (tit.indexOf(bloqueados.slice(b, b + 1).shift()) !== -1) { fora = true; break; }
       }
-      if (!bateu || grade.children.length >= 6) continue;
+      if (fora || grade.children.length >= 6) continue;
       var partes = (item.link || "").split("v=");
       var vid = partes.length > 1 ? partes.slice(1, 2).shift().split("&").shift() : "";
       if (vid && !document.getElementById("vid-" + vid)) {
