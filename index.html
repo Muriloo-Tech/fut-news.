@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=4b6e528d-9caa-45da-b3a9-f995a0f006a1
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FUT NEWS — futebol brasileiro, notícias e informações dos clubes.">
+<meta name="google-site-verification" content="IyYYSaw41D5mwC8-EBarEBHEUWMD1bt0uP4sKdbItGQ" />
+<title>FUT NEWS | Futebol brasileiro</title>
+<style>
+:root{--green:#087b43;--dark:#123323;--ink:#1b2921;--muted:#68766e;--line:#e5ebe6;--bg:#f5f7f5;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1080px,92%);margin:auto}
+.topline{background:var(--dark);color:#e6f0e9;font-size:11px;padding:8px 0}.topline .wrap{display:flex;justify-content:space-between;gap:12px}
+header{background:#fff;border-bottom:3px solid var(--green);position:sticky;top:0;z-index:10}.head{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{font-size:27px;font-weight:950;letter-spacing:-1.5px}.logo span{color:var(--green)}nav{display:flex;gap:20px;font-size:13px;font-weight:800}nav a:hover{color:var(--green)}
+.searchbox{position:relative}.searchbox input{width:190px;border:1px solid var(--line);border-radius:20px;padding:10px 13px;font-size:12px;outline:none}.searchbox input:focus{border-color:var(--green)}.suggestions{display:none;position:absolute;right:0;top:42px;width:min(340px,85vw);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 25px #12332320;padding:6px;z-index:20}.suggestions.show{display:block}.suggestion{display:block;width:100%;border:0;background:#fff;text-align:left;padding:10px;border-radius:7px;cursor:pointer;font-size:12px}.suggestion:hover{background:#eef6f0}.suggestion small{display:block;color:var(--muted);margin-top:4px}
+main{padding:22px 0 40px}.kicker{font-size:10px;font-weight:900;letter-spacing:1.3px;text-transform:uppercase;color:var(--green)}h1,h2,h3,p{margin-top:0}.top5{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:22px}.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.section-title h1,.section-title h2{font-size:21px;letter-spacing:-.5px;margin:4px 0 0}.section-title small{font-size:11px;color:var(--muted)}.ranking{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.rank{background:#f6f8f6;border-radius:8px;padding:12px 10px;display:flex;align-items:center;gap:9px}.rank strong{font-size:19px;color:var(--green)}.rank span{font-size:12px;font-weight:800}.rank small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}
+.headlines { margin-top: 32px; }
+.headlines .section-title { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--green); }
+.headlines .section-title h2 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -.04em; }
+.headline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.story {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .18s, transform .18s, box-shadow .18s;
+}
+.story:hover { border-color: #a5bcad; transform: translateY(-2px); box-shadow: 0 8px 20px #12332312; }
+.story-lead {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  background: var(--dark);
+  color: var(--white);
+  border-color: var(--dark);
+}
+.photo { aspect-ratio: 16 / 9; background: #e8eee9; position: relative; overflow: hidden; }
+.photo > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.story-lead .photo { aspect-ratio: auto; min-height: clamp(270px, 33vw, 365px); }
+.photo-top > img { object-position: center top; }
+.photo-portrait > img { object-position: center 35%; }
+.photo .fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  background: linear-gradient(135deg, #e8f1eb, #c6dbcc);
+  color: #315c40;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  padding: 20px;
+}
+.photo.broken > img { display: none; }
+.photo.broken .fallback { display: grid; }
+.story-body { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(19px, 2.7vw, 27px); }
+.story-lead .story-body { justify-content: center; padding: clamp(24px, 4vw, 42px); }
+.tag { display: inline-block; background: #e8f4ec; color: #12623b; border-radius: 4px; padding: 6px 9px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.story h3 { margin: 11px 0 8px; font-size: clamp(22px, 3vw, 29px); line-height: 1.14; letter-spacing: -.025em; }
+.story-lead h3 { font-size: clamp(28px, 3.7vw, 41px); letter-spacing: -.035em; }
+.story p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0; }
+.story-lead p, .story-lead .meta { color: #dae9e0; }
+.meta { color: #596a60; font-size: 12px; font-weight: 700; }
+.article { display: none; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: clamp(20px, 4vw, 42px); margin-bottom: 24px; }
+.article.open { display: block; }
+.article > * { max-width: 780px; margin-inline: auto; }
+.article h2 { font-size: clamp(28px, 4.5vw, 46px); line-height: 1.1; letter-spacing: -.035em; margin-block: 10px; }
+.article .byline { font-size: 13px; color: var(--muted); font-weight: 700; margin-bottom: 20px; }
+.article-media { margin-block: 0 22px; }
+.article-media .photo { border-radius: 8px; }
+.article-media figcaption { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.article .body { font-size: 16px; line-height: 1.75; color: #3d4b43; }
+.article .credit { border-top: 1px solid var(--line); padding-top: 13px; margin-top: 20px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.article .credit a { color: var(--green); font-weight: 800; text-decoration: underline; }
+.back { border: 0; border-radius: 20px; background: #e8f4ec; color: var(--green); padding: 10px 14px; font-weight: 800; cursor: pointer; }
+.clubs{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}.club-links{display:flex;gap:8px;flex-wrap:wrap}.club-links a{background:#f4f7f4;border:1px solid var(--line);padding:8px 11px;border-radius:20px;font-size:11px;font-weight:800}.club-links a:hover{border-color:var(--green);color:var(--green)}.about{margin-top:18px;padding:16px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}footer{background:var(--dark);color:#dce9e0;padding:20px 0;font-size:11px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.head{flex-wrap:wrap;padding:12px 0}.head nav{order:3;width:100%;justify-content:space-between;gap:8px}.searchbox input{width:150px}.ranking{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rank{padding:10px 6px;display:block;text-align:center}.rank strong{display:block}}
+@media(max-width:520px){.topline .wrap span:last-child{display:none}.logo{font-size:24px}nav{font-size:11px}.searchbox input{width:125px}.section-title{align-items:flex-start;flex-direction:column;gap:4px}.ranking{grid-template-columns:1fr 1fr}.rank:last-child{grid-column:span 2}}
+
+[data-club="flamengo"] { --club: #bb2432; --club-light: #fcecef; }
+[data-club="corinthians"] { --club: #555c66; --club-light: #eef0f2; }
+[data-club="palmeiras"] { --club: #176641; --club-light: #e6f3ea; }
+[data-club="cruzeiro"] { --club: #174eb0; --club-light: #eaf0fd; }
+[data-club="fluminense"] { --club: #851d49; --club-light: #f8eaf0; }
+[data-club="bahia"] { --club: #164387; --club-light: #e9f0fb; }
+[data-club="sao-paulo"] { --club: #a52f28; }
+[data-club="santos"] { --club: #272b30; }
+[data-club="gremio"] { --club: #146282; }
+[data-club="internacional"] { --club: #ae153f; }
+[data-club="vitoria"] { --club: #801a24; }
+
+.rank[data-club] {
+  background: var(--club-light);
+  border-top: 3px solid var(--club);
+}
+.rank[data-club] strong, .rank[data-club] span { color: var(--club); }
+.club-links a[data-club] {
+  background: var(--club);
+  border-color: var(--club);
+  color: var(--white);
+}
+.club-links a[data-club]:hover { text-decoration: underline; text-underline-offset: 2px; }
+.story[data-club] .tag { background: var(--club-light); color: var(--club); }
+
+.crest-badge {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 10vw, 86px);
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff1bb;
+  box-shadow: 0 3px 12px #12332333;
+}
+.crest-badge img { width: auto; height: clamp(56px, 8vw, 83px); display: block; }
+.story[data-category="selecao"] .tag { background: #fff1bb; color: #654b10; }
+.story-footer { display: flex; width: 100%; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-top: auto; padding-top: 18px; }
+.story-footer .read-story { color: var(--green); font-size: 13px; font-weight: 800; }
+.story-lead .story-footer { margin-top: 0; }
+.story-lead .read-story { color: #c3efcf; }
+.story:hover .read-story, .story:focus-visible .read-story { text-decoration: underline; }
+.story:focus-visible, .club-links a:focus-visible, .back:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.article, .story, .headlines { scroll-margin-top: 82px; }
+.article .body h3 { color: var(--ink); font-size: 19px; line-height: 1.25; margin: 23px 0 7px; }
+.article .body p { margin-bottom: 12px; }
+.selection-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 24px;
+}
+.selection-stats div { border-radius: 7px; background: #f8f5df; padding: 10px 12px; }
+.selection-stats dt { color: #494a37; font-size: 12px; line-height: 1.3; }
+.selection-stats dd { margin: 0; color: var(--dark); font-size: 23px; font-weight: 800; line-height: 1.2; }
+
+@media (max-width: 760px) {
+  .article, .story, .headlines { scroll-margin-top: 112px; }
+  .headline-grid { gap: 16px; }
+  .story-lead { grid-template-columns: 1fr 1fr; }
+  .story-lead .photo { min-height: 260px; }
+}
+@media (max-width: 600px) {
+  .headline-grid, .story-lead { grid-template-columns: minmax(0, 1fr); }
+  .story-lead { grid-template-rows: auto 1fr; }
+  .story .photo { min-height: 198px; aspect-ratio: 16 / 9; }
+  .headlines { margin-top: 26px; }
+}
+@media (max-width: 520px) {
+  .selection-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .story { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap"><span>FUT NEWS • FUTEBOL BRASILEIRO</span><span>Informação, contexto e fontes confiáveis</span></div></div>
+<header><div class="wrap head"><a class="logo" href="#inicio">FUT <span>NEWS</span></a><nav><a href="#inicio">Destaques</a><a href="#noticias">Notícias</a><a href="#clubes">Clubes</a><a href="#sobre">Sobre</a></nav><div class="searchbox"><input id="search" type="search" placeholder="Buscar notícia ou time..." autocomplete="off" aria-label="Buscar notícias"><div class="suggestions" id="suggestions"></div></div></div></header>
+<main class="wrap" id="inicio">
+<section class="top5" aria-labelledby="top-title">
+  <div class="section-title">
+    <div><div class="kicker">Classificação</div><h1 id="top-title">Top 5 do Brasileirão 2026</h1></div>
+    <small>Classificação final • consulte a CBF para a tabela completa</small>
+  </div>
+  <div class="ranking">
+    <div class="rank" data-club="flamengo"><strong>1º</strong><div><span>Flamengo</span><small>82 pontos</small></div></div>
+    <div class="rank" data-club="palmeiras"><strong>2º</strong><div><span>Palmeiras</span><small>75 pontos</small></div></div>
+    <div class="rank" data-club="cruzeiro"><strong>3º</strong><div><span>Cruzeiro</span><small>72 pontos</small></div></div>
+    <div class="rank" data-club="fluminense"><strong>4º</strong><div><span>Fluminense</span><small>63 pontos</small></div></div>
+    <div class="rank" data-club="bahia"><strong>5º</strong><div><span>Bahia</span><small>60 pontos</small></div></div>
+  </div>
+</section>
+<section class="headlines" id="noticias" aria-labelledby="news-title">
+  <div class="section-title"><h2 id="news-title">Principais notícias</h2></div>
+  <article class="article" id="article" aria-labelledby="articleTitle">
+    <div><button class="back" id="back" type="button">← Voltar às notícias</button></div>
+    <div class="kicker" id="articleTag" style="margin-top:16px"></div>
+    <h2 id="articleTitle" tabindex="-1"></h2>
+    <div class="byline" id="articleByline"></div>
+    <figure class="article-media">
+      <div class="photo"></div>
+      <figcaption id="articlePhotoCredit"></figcaption>
+    </figure>
+    <div class="body" id="articleBody"></div>
+    <div class="credit" id="articleCredit"></div>
+  </article>
+
+  <div class="headline-grid" id="headlineGrid">
+    <article class="story story-lead" tabindex="0" role="button" aria-labelledby="brasileirao-title"
+             data-category="brasileirao" data-tag="Brasileirão" data-date="02/12/2026"
+             data-author="Assessoria CBF" data-source="Confederação Brasileira de Futebol (CBF)"
+             data-url="https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/emocao-ate-o-ultimo-minuto-brasileirao-termina-com-drama-festa-e-reviravoltas"
+             data-summary="A última rodada do Brasileirão de 2026 teve dez partidas simultâneas. Com o Flamengo já campeão, a disputa ficou concentrada nas vagas dos torneios continentais e na briga contra o rebaixamento. O Grêmio ficou na Série A após vencer o Mirassol por 1 a 0, com gol de cabeça de Gustavo Martins no segundo tempo."
+             data-context="Botafogo e Internacional perderam na rodada decisiva e caíram junto com Remo e Chapecoense. Na outra ponta da tabela, Palmeiras, Cruzeiro, Fluminense e Bahia completaram os cinco primeiros colocados. A edição teve 380 partidas em 38 rodadas.">
+      <div class="photo">
+        <img src="assets/gremio-mirassol.webp"
+             alt="Renato Gaúcho durante o jogo entre Grêmio e Mirassol" fetchpriority="high" decoding="async"
+             data-credit="Lucas Uebel/Grêmio FBPA">
+        <div class="fallback">Foto indisponível</div>
+      </div>
+      <div class="story-body">
+        <span class="tag">Brasileirão</span>
+        <h3 id="brasileirao-title">Brasileirão 2026 termina com drama, festa e reviravoltas</h3>
+        <p>Com o Flamengo campeão, a última rodada definiu quem caiu e quem garantiu vaga na Libertadores.</p>
+        <div class="story-footer">
+          <div class="meta">CBF • <time datetime="2026-12-02">02/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="story" tabindex="0" role="button" aria-labelledby="selecao-title"
+             data-category="selecao" data-tag="Seleção" data-details="selecao-details"
+             data-date="21/12/2026" data-author="Assessoria CBF"
+             data-source="Confederação Brasileira de Futebol (CBF)"
+             data-url="https://www.cbf.com.br/selecao-brasileira/noticias/selecao-masculina/a/vinicius-jr-e-o-maior-artilheiro-da-selecao-em-um-ano-desde-neymar-em-2014"
+             data-summary="A campanha do Brasil na Copa do Mundo e os números da Seleção na temporada de 2026.">
+      <div class="photo">
+        <img src="assets/vini-jr-brasil-escocia.webp"
+             alt="Vinicius Jr. pela Seleção Brasileira no jogo contra a Escócia" loading="lazy" decoding="async"
+             data-credit="Rafael Ribeiro/CBF">
+        <div class="fallback">Foto indisponível</div>
+        <span class="crest-badge">
+          <!-- Escudo da CBF disponibilizado no Wikimedia Commons. -->
+          <img src="assets/escudo-selecao-brasileira.png" width="240" height="397"
+               alt="Escudo da Seleção Brasileira com cinco estrelas">
+        </span>
+      </div>
+      <div class="story-body">
+        <span class="tag">Seleção</span>
+        <h3 id="selecao-title">Seleção Brasileira em 2026: a campanha na Copa e os 11 gols de Vini Jr.</h3>
+        <p>Relembre os placares do Mundial e a artilharia da Amarelinha no ano.</p>
+        <div class="story-footer">
+          <div class="meta">CBF • <time datetime="2026-12-21">21/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="story" tabindex="0" role="button" aria-labelledby="palmeiras-title"
+             data-category="mercado" data-club="palmeiras" data-tag="Mercado da bola" data-date="26/12/2026"
+             data-author="Flavio Latif" data-source="UOL Esporte"
+             data-url="https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/26/por-que-palmeiras-ainda-nao-anunciou-1-reforco-de-27-com-negocio-fechado.ghtm"
+             data-summary="Segundo o UOL, Palmeiras e Red Bull Bragantino chegaram a um acordo pela transferência de Lucas Barbosa. A operação prevê o pagamento de 7,5 milhões de euros e a transferência definitiva de Erick Belé ao Bragantino."
+             data-context="O anúncio de Lucas Barbosa, porém, ainda dependia de etapas médicas e burocráticas relacionadas à ida de Erick Belé para o clube de Bragança Paulista.">
+      <div class="photo photo-top">
+        <img src="assets/lucas-barbosa.webp"
+             alt="Lucas Barbosa com a camisa do Red Bull Bragantino" loading="lazy" decoding="async"
+             data-credit="Joisel Amaral/AGIF">
+        <div class="fallback">Foto indisponível</div>
+      </div>
+      <div class="story-body">
+        <span class="tag">Mercado da bola</span>
+        <h3 id="palmeiras-title">Palmeiras ainda não oficializou Lucas Barbosa como reforço para 2027</h3>
+        <p>Entenda o que falta para concluir a negociação com o Red Bull Bragantino.</p>
+        <div class="story-footer">
+          <div class="meta">UOL • <time datetime="2026-12-26">26/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="story" tabindex="0" role="button" aria-labelledby="flamengo-title"
+             data-club="flamengo" data-tag="Flamengo" data-date="26/12/2026" data-author="Redação do ge"
+             data-source="ge"
+             data-url="https://ge.globo.com/futebol/times/flamengo/noticia/2026/12/26/retrospectiva-2026-demissao-de-filipe-luis-quedas-em-mata-matas-e-titulo-brasileiro-marcam-o-ano-do-flamengo.ghtml"
+             data-summary="O Flamengo trocou de técnico durante a temporada, com Leonardo Jardim assumindo o lugar de Filipe Luís. O clube conquistou o Carioca e, depois de eliminações em mata-matas, reagiu no segundo semestre para ultrapassar o Palmeiras no Brasileirão."
+             data-context="Na partida que confirmou o título, o Flamengo saiu atrás no placar contra o próprio Palmeiras. Samuel Lino marcou o gol de empate que garantiu a taça. Segundo o ge, o atacante encerrou o ano com 17 gols e 13 assistências em 58 partidas.">
+      <div class="photo">
+        <img src="assets/flamengo-lino-carrascal.webp"
+             alt="Samuel Lino e Carrascal se cumprimentam em campo pelo Flamengo" loading="lazy" decoding="async"
+             data-credit="Thiago Ribeiro/Reuters">
+        <div class="fallback">Foto indisponível</div>
+      </div>
+      <div class="story-body">
+        <span class="tag">Flamengo</span>
+        <h3 id="flamengo-title">Da troca de técnico à taça brasileira, o ano do Flamengo</h3>
+        <p>Samuel Lino decidiu o jogo do título após a reação rubro-negra no segundo semestre.</p>
+        <div class="story-footer">
+          <div class="meta">ge • <time datetime="2026-12-26">26/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="story" tabindex="0" role="button" aria-labelledby="corinthians-title"
+             data-club="corinthians" data-tag="Corinthians" data-date="26/12/2026" data-author="Yago Rudá"
+             data-source="ge"
+             data-url="https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/26/joia-2027-caramico-jogou-tenis-com-nadal-e-passou-por-rival-antes-de-virar-promessa-do-corinthians.ghtml"
+             data-summary="Destaque do sub-17 do Corinthians em 2026, Lucca Caramico foi chamado para integrar o elenco profissional aos 17 anos. Segundo o ge, o meia ficou fora da Copinha e tinha reapresentação prevista para 2 de janeiro no CT Joaquim Grava."
+             data-context="Antes de chegar ao Corinthians, Caramico passou pelo futsal do Palmeiras e dividiu a infância entre o futebol e o tênis. Aos quatro anos, bateu bola com Rafael Nadal durante uma reportagem do sportv em São Paulo.">
+      <div class="photo photo-portrait">
+        <img src="assets/lucca-caramico.webp"
+             alt="Lucca Caramico comemora um gol pelo Corinthians contra o Grêmio no Brasileirão Sub-17"
+             loading="lazy" decoding="async" data-credit="Rodrigo Gazzanel/Agência Corinthians">
+        <div class="fallback">Foto indisponível</div>
+      </div>
+      <div class="story-body">
+        <span class="tag">Corinthians</span>
+        <h3 id="corinthians-title">Lucca Caramico ganha chance no profissional do Corinthians</h3>
+        <p>O meia de 17 anos passou pelo futsal do Palmeiras e jogou tênis com Rafael Nadal na infância.</p>
+        <div class="story-footer">
+          <div class="meta">ge • <time datetime="2026-12-26">26/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="story" tabindex="0" role="button" aria-labelledby="cruzeiro-title"
+             data-club="cruzeiro" data-tag="Cruzeiro" data-date="26/12/2026" data-author="Redação do ge"
+             data-source="ge"
+             data-url="https://ge.globo.com/futebol/times/cruzeiro/noticia/2026/12/26/de-gerson-a-vina-veja-como-foi-o-desempenho-dos-reforcos-do-cruzeiro-em-2026.ghtml"
+             data-summary="O Cruzeiro contratou 12 jogadores para 2026, cinco deles por empréstimo. Gerson, uma das principais contratações, participou de 53 das 63 partidas da equipe na temporada e distribuiu sete assistências, segundo o levantamento do ge."
+             data-context="Entre os emprestados, Bruno Rodrigues foi o que mais atuou, com 36 partidas. Matías Viña chegou para um vínculo de três meses, disputou oito jogos e ganhou mais minutos na reta final do Brasileirão.">
+      <div class="photo">
+        <img src="assets/gerson-cruzeiro.webp"
+             alt="Gerson com a camisa do Cruzeiro no jogo contra o Bahia no Mineirão"
+             loading="lazy" decoding="async" data-credit="Gilson Lobo">
+        <div class="fallback">Foto indisponível</div>
+      </div>
+      <div class="story-body">
+        <span class="tag">Cruzeiro</span>
+        <h3 id="cruzeiro-title">De Gerson a Viña, como renderam os reforços do Cruzeiro em 2026</h3>
+        <p>A Raposa trouxe 12 jogadores para a temporada. Cinco chegaram por empréstimo.</p>
+        <div class="story-footer">
+          <div class="meta">ge • <time datetime="2026-12-26">26/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="story" tabindex="0" role="button" aria-labelledby="fluminense-title"
+             data-club="fluminense" data-tag="Fluminense" data-date="26/12/2026" data-author="Gustavo Di Sarli"
+             data-source="ge"
+             data-url="https://ge.globo.com/futebol/times/fluminense/noticia/2026/12/26/vitoria-encaminha-contratacao-de-samuel-xavier-que-deve-deixar-o-fluminense.ghtml"
+             data-summary="Segundo o ge, o Vitória avançou nas conversas para contratar Samuel Xavier. O lateral de 36 anos estava no fim do contrato com o Fluminense, e o acordo com o clube baiano ainda não havia sido assinado na data da reportagem."
+             data-context="A negociação previa um vínculo de uma temporada, com possibilidade de renovação por metas. Samuel Xavier disputou 277 partidas em seis temporadas pelo Fluminense e conquistou a Libertadores de 2023 e a Recopa Sul-Americana de 2024 pelo clube.">
+      <div class="photo">
+        <img src="assets/samuel-xavier.webp"
+             alt="Samuel Xavier comemora um gol do Fluminense contra o Internacional em 2025"
+             loading="lazy" decoding="async" data-credit="André Durão">
+        <div class="fallback">Foto indisponível</div>
+      </div>
+      <div class="story-body">
+        <span class="tag">Fluminense</span>
+        <h3 id="fluminense-title">Vitória encaminha a contratação de Samuel Xavier</h3>
+        <p>O lateral está perto de seguir para o clube baiano após seis temporadas pelo Fluminense.</p>
+        <div class="story-footer">
+          <div class="meta">ge • <time datetime="2026-12-26">26/12/2026</time></div>
+          <span class="read-story">Ler matéria →</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+<template id="selecao-details">
+  <p>A Seleção Brasileira masculina terminou 2026 com nove vitórias, dois empates e três derrotas em 14 partidas. Na Copa do Mundo, o Brasil passou pela fase de grupos invicto e caiu nas oitavas de final. Vinicius Jr. marcou em todos os jogos da primeira fase e fechou a temporada como artilheiro da equipe, segundo a retrospectiva da CBF.</p>
+  <dl class="selection-stats">
+    <div><dt>Partidas no ano</dt><dd>14</dd></div>
+    <div><dt>Vitórias</dt><dd>9</dd></div>
+    <div><dt>Gols marcados</dt><dd>40</dd></div>
+    <div><dt>Gols sofridos</dt><dd>16</dd></div>
+  </dl>
+  <h3>Como foi a campanha na Copa do Mundo</h3>
+  <p>O Brasil estreou em 13 de junho com um empate por 1 a 1 com Marrocos. Vini Jr. marcou o gol brasileiro e voltou a balançar a rede na vitória por 3 a 0 sobre o Haiti. No fechamento da fase de grupos, fez dois gols no 3 a 0 contra a Escócia. A Seleção somou sete pontos nessa etapa.</p>
+  <p>Nos 16 avos de final, o Brasil venceu o Japão por 2 a 1, com gols de Casemiro e Gabriel Martinelli. A campanha terminou em 5 de julho, nas oitavas, com derrota por 2 a 1 para a Noruega. Neymar marcou o gol brasileiro na despedida do torneio.</p>
+  <h3>Os 11 gols de Vini Jr. pela Seleção</h3>
+  <p>Quatro dos 11 gols do atacante saíram na Copa. Em maio, ele abriu o placar da vitória por 6 a 2 sobre o Panamá, no Maracanã. Em setembro, marcou de pênalti no 4 a 2 sobre a Austrália. Os cinco gols restantes vieram em novembro, com dois na derrota por 3 a 2 para o Japão e três na goleada por 7 a 0 sobre Singapura.</p>
+  <p>Foi a maior marca anual de um jogador da Seleção desde os 15 gols de Neymar em 2014. Ronaldo, em 2002, e Luís Fabiano, em 2009, também fizeram 11 gols pelo Brasil em um ano. Ao todo, 18 jogadores marcaram pela Seleção em 2026. Depois de Vini Jr., Matheus Cunha e Rayan foram os que mais marcaram, com três gols cada.</p>
+</template>
+</section>
+<section class="clubs" id="clubes">
+  <div class="section-title">
+    <div><div class="kicker">Atalhos</div><h2>Clubes</h2></div>
+    <small>Acesse a cobertura de cada time</small>
+  </div>
+  <div class="club-links">
+    <a data-club="flamengo" href="https://ge.globo.com/futebol/times/flamengo/" target="_blank" rel="noopener">Flamengo ↗</a>
+    <a data-club="palmeiras" href="https://ge.globo.com/futebol/times/palmeiras/" target="_blank" rel="noopener">Palmeiras ↗</a>
+    <a data-club="corinthians" href="https://ge.globo.com/futebol/times/corinthians/" target="_blank" rel="noopener">Corinthians ↗</a>
+    <a data-club="sao-paulo" href="https://ge.globo.com/futebol/times/sao-paulo/" target="_blank" rel="noopener">São Paulo ↗</a>
+    <a data-club="santos" href="https://ge.globo.com/futebol/times/santos/" target="_blank" rel="noopener">Santos ↗</a>
+    <a data-club="gremio" href="https://ge.globo.com/futebol/times/gremio/" target="_blank" rel="noopener">Grêmio ↗</a>
+    <a data-club="internacional" href="https://ge.globo.com/futebol/times/internacional/" target="_blank" rel="noopener">Internacional ↗</a>
+    <a data-club="bahia" href="https://ge.globo.com/futebol/times/bahia/" target="_blank" rel="noopener">Bahia ↗</a>
+    <a data-club="vitoria" href="https://ge.globo.com/futebol/times/vitoria/" target="_blank" rel="noopener">Vitória ↗</a>
+  </div>
+</section>
+<section class="about" id="sobre"><strong>Sobre o FUT NEWS:</strong> portal independente com resumos informativos. As reportagens completas, a apuração e os direitos das imagens pertencem aos veículos e fotógrafos indicados. Consulte as fontes originais para ler a cobertura completa.</section>
+</main><footer><div class="wrap foot"><strong>FUT NEWS</strong><span>Notícias com indicação das fontes originais • © 2026</span></div></footer>
+<script>
+const stories = [...document.querySelectorAll('.story')];
+const search = document.getElementById('search');
+const suggestions = document.getElementById('suggestions');
+const article = document.getElementById('article');
+let activeStory;
+
+function watchPhoto(photo) {
+  const image = photo.querySelector('img');
+  const update = () => photo.classList.toggle('broken', image.complete && image.naturalWidth === 0);
+  image.addEventListener('load', update);
+  image.addEventListener('error', update);
+  update();
+}
+
+function openStory(card) {
+  const { tag, source, date, details, summary, context, author, url } = card.dataset;
+  const heading = document.getElementById('articleTitle');
+  const body = document.getElementById('articleBody');
+  const template = details ? document.getElementById(details) : null;
+  const photo = card.querySelector('.photo').cloneNode(true);
+  const image = photo.querySelector('img');
+
+  image.loading = 'eager';
+  article.querySelector('.article-media .photo').replaceWith(photo);
+  watchPhoto(photo);
+  document.getElementById('articlePhotoCredit').textContent = 'Foto: ' + image.dataset.credit;
+  document.getElementById('articleTag').textContent = tag;
+  heading.textContent = card.querySelector('h3').textContent;
+  document.getElementById('articleByline').textContent = source + ' • ' + date;
+
+  if (template) {
+    body.replaceChildren(template.content.cloneNode(true));
+  } else {
+    const paragraphs = [summary, context].map(text => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      return paragraph;
+    });
+    body.replaceChildren(...paragraphs);
+  }
+
+  const credit = document.getElementById('articleCredit');
+  credit.textContent = 'Fonte: ' + source + ' • ' + author + '. ';
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = template ? 'Ler a retrospectiva completa na CBF ↗' : 'Ler a matéria completa na fonte original ↗';
+  credit.appendChild(link);
+
+  activeStory?.setAttribute('aria-expanded', 'false');
+  activeStory = card;
+  activeStory.setAttribute('aria-expanded', 'true');
+  article.classList.add('open');
+  heading.focus({ preventScroll: true });
+  article.scrollIntoView({ block: 'start' });
+}
+
+stories.forEach(card => {
+  watchPhoto(card.querySelector('.photo'));
+  card.setAttribute('aria-expanded', 'false');
+  card.setAttribute('aria-controls', article.id);
+  card.addEventListener('click', () => openStory(card));
+  card.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openStory(card);
+    }
+  });
+});
+
+document.getElementById('back').addEventListener('click', () => {
+  article.classList.remove('open');
+  activeStory.setAttribute('aria-expanded', 'false');
+  activeStory.focus({ preventScroll: true });
+  activeStory.scrollIntoView({ block: 'start' });
+  activeStory = null;
+});
+function normalizeSearch(value) {
+  return value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+function matchingStories() {
+  const query = normalizeSearch(search.value);
+  if (!query) return [];
+  return stories.filter(card => {
+    const { tag, summary, context } = card.dataset;
+    const title = card.querySelector('h3').textContent;
+    return normalizeSearch([title, tag, summary, context].join(' ')).includes(query);
+  });
+}
+
+function showSuggestions() {
+  suggestions.replaceChildren();
+  suggestions.classList.toggle('show', Boolean(search.value.trim()));
+  if (!search.value.trim()) return;
+
+  const matches = matchingStories().slice(0, 4);
+  if (!matches.length) {
+    const empty = document.createElement('div');
+    empty.className = 'suggestion';
+    empty.textContent = 'Nenhuma notícia encontrada.';
+    suggestions.append(empty);
+  }
+
+  matches.forEach(card => {
+    const title = card.querySelector('h3').textContent;
+    const button = document.createElement('button');
+    button.className = 'suggestion';
+    button.type = 'button';
+    button.textContent = title;
+
+    const meta = document.createElement('small');
+    meta.textContent = card.dataset.tag + ' • ' + card.dataset.date;
+    button.append(meta);
+    button.addEventListener('click', () => {
+      openStory(card);
+      suggestions.classList.remove('show');
+      search.value = title;
+    });
+    suggestions.append(button);
+  });
+}
+
+search.addEventListener('input', showSuggestions);
+search.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    const [first] = matchingStories();
+    if (first) openStory(first);
+    suggestions.classList.remove('show');
+  }
+  if (event.key === 'Escape') suggestions.classList.remove('show');
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.searchbox')) suggestions.classList.remove('show');
+});
+</script>
+<script>
+  (async function() {
+    const u = atob("aHR0cHM6Ly9hcGkucnNzMmpzb24uY29tL3YxL2FwaS5qc29uP3Jzc191cmw9aHR0cHM6Ly9nZS5nbG9iby5jb20vcnNzL2dlL2Z1dGVib2wv");
+    try {
+      const r = await fetch(u);
+      const d = await r.json();
+      if (!d.items) return;
+      const caixa = document.createElement("div");
+      caixa.style.cssText = "max-width:1000px;margin:24px auto;padding:0 16px;font-family:Arial,sans-serif;";
+      let h = '<h2 style="font-size:24px;margin-bottom:16px;color:#087b43;">Últimas Notícias em Tempo Real</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">';
+      d.items.slice(0, 6).forEach(n => {
+        const img = n.thumbnail || (n.enclosure && n.enclosure.link) || "";
+        h += `<article style="border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+          ${img ? <img src="${img}" style="width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;"> : ""}
+          <h3 style="margin:0 0 8px;font-size:17px;"><a href="${n.link}" target="_blank" style="color:#111;text-decoration:none;">${n.title}</a></h3>
+          <p style="margin:0;color:#555;font-size:14px;">${n.description.replace(/<[^>]*>?/gm, '').slice(0, 120)}...</p>
+        </article>`;
+      });
+      caixa.innerHTML = h + '</div>';
+      const header = document.querySelector("header");
+      if (header) header.insertAdjacentElement("afterend", caixa);
+      else document.body.prepend(caixa);
+    } catch (e) { console.log(e); }
+  })();
+</script>
+</body></html>
