@@ -540,6 +540,39 @@ document.addEventListener('click', event => {
 <script>
   window.futNewsLista = [];
 
+  window.clubesDados = {
+    "Flamengo": {
+      cor: "#c8102e",
+      titulos2026: "Campeão Brasileiro Série A 2026, Bicampeão da Supercopa Rei e Campeão Carioca 2026.",
+      historia: "Fundado em 1895 como clube de regatas e com departamento de futebol desde 1912, o Clube de Regatas do Flamengo possui a maior torcida do Brasil. É multicampeão da Libertadores, Mundial Interclubes, Campeonato Brasileiro e Copa do Brasil."
+    },
+    "Palmeiras": {
+      cor: "#006437",
+      titulos2026: "Vice-campeão Brasileiro 2026 e Campeão Paulista 2026.",
+      historia: "Fundado em 1914 por imigrantes italianos como Palestra Italia, a Sociedade Esportiva Palmeiras é um dos clubes mais vitoriosos da América do Sul, sendo o maior campeão nacional do Brasil e tricampeão da Copa Libertadores."
+    },
+    "Corinthians": {
+      cor: "#111111",
+      titulos2026: "Campeão da Copa do Brasil 2026 e vaga direta na Libertadores 2027.",
+      historia: "Fundado em 1910 por operários no bairro do Bom Retiro, o Sport Club Corinthians Paulista é conhecido como o Time do Povo. Possui dois títulos Mundiais da FIFA (2000 e 2012), Libertadores e diversos Brasileirões."
+    },
+    "São Paulo": {
+      cor: "#d91e18",
+      titulos2026: "Classificado para a Libertadores 2027 via Brasileirão e semifinalista estadual.",
+      historia: "Fundado em 1930, o São Paulo Futebol Clube é o único clube brasileiro tricampeão mundial (1992, 1993 e 2005) e tricampeão da Copa Libertadores, além de hexacampeão do Campeonato Brasileiro."
+    },
+    "Cruzeiro": {
+      cor: "#003399",
+      titulos2026: "Campeão Mineiro 2026 e 3º colocado no Campeonato Brasileiro 2026.",
+      historia: "Fundado em 1921 em Belo Horizonte, o Cruzeiro Esporte Clube é um dos gigantes do futebol brasileiro, bicampeão da Copa Libertadores e hexacampeão da Copa do Brasil (maior vencedor da história do torneio)."
+    },
+    "Botafogo": {
+      cor: "#222222",
+      titulos2026: "Quartas de final da Libertadores 2026 e destaque na base e revelações.",
+      historia: "O Botafogo de Futebol e Regatas é um dos clubes mais tradicionais do Brasil, famoso por ter cedido o maior número de jogadores à Seleção Brasileira em Copas do Mundo, incluindo ídolos como Garrincha e Nilton Santos."
+    }
+  };
+
   window.addEventListener("load", function() {
     var todos = document.querySelectorAll("*");
     for (var j = 0; j < todos.length; j++) {
@@ -547,6 +580,18 @@ document.addEventListener('click', event => {
       if (el.children.length === 0 && el.textContent.indexOf("Foto indispon") !== -1) {
         var card = el.closest("article, li, .card") || el.parentElement;
         if (card && card !== document.body) card.style.display = "none";
+      }
+    }
+
+    var linksMenu = document.querySelectorAll("a, button");
+    for (var L = 0; L < linksMenu.length; L++) {
+      if (linksMenu[L].textContent.trim() === "Clubes") {
+        linksMenu[L].href = "#secaoClubesFutNews";
+        linksMenu[L].onclick = function(e) {
+          e.preventDefault();
+          var sec = document.getElementById("secaoClubesFutNews");
+          if (sec) sec.scrollIntoView({ behavior: "smooth" });
+        };
       }
     }
 
@@ -558,6 +603,16 @@ document.addEventListener('click', event => {
     s2.src = "https://api." + "rss2json" + ".com/v1/api.json?callback=mostrarVideosFutNews&rss_url=https://www." + "youtube" + ".com/feeds/videos.xml?channel_id=UCgCKagVhzGnZcuP9bSMgMCg";
     document.body.appendChild(s2);
   });
+
+  function selecionarClube(nome) {
+    var info = window.clubesDados[nome];
+    var painel = document.getElementById("detalheClubeBox");
+    if (!info || !painel) return;
+    painel.innerHTML = "<div style='border-left:6px solid " + info.cor + ";background:#f9fafb;padding:18px;border-radius:8px;margin-top:16px;'>" +
+      "<h3 style='margin:0 0 10px;font-size:21px;color:" + info.cor + ";'>" + nome + "</h3>" +
+      "<p style='margin:0 0 10px;font-size:15px;color:#111;'><strong>🏆 Conquistas e desempenho em 2026:</strong> " + info.titulos2026 + "</p>" +
+      "<p style='margin:0;font-size:15px;color:#444;line-height:1.5;'><strong>📖 História do clube:</strong> " + info.historia + "</p></div>";
+  }
 
   function abrirNoticiaInterna(idx) {
     var n = window.futNewsLista[idx];
@@ -600,6 +655,16 @@ document.addEventListener('click', event => {
     }
     html += "</div>";
 
+    html += "<div id='secaoClubesFutNews' style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
+      "<h2 style='font-size:24px;margin:0 0 12px;color:#087b43;'>🛡️ Clubes Brasileiros — Títulos 2026 e História</h2>" +
+      "<p style='margin:0 0 14px;color:#555;font-size:14px;'>Clique em um clube abaixo para ver o resumo da temporada 2026 e sua história:</p>" +
+      "<div style='display:flex;flex-wrap:wrap;gap:10px;'>";
+    var nomesClubes = ["Flamengo", "Palmeiras", "Corinthians", "São Paulo", "Cruzeiro", "Botafogo"];
+    for (var c = 0; c < nomesClubes.length; c++) {
+      html += "<button onclick=\"selecionarClube('" + nomesClubes[c] + "')\" style='background:#087b43;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer;font-size:14px;'>" + nomesClubes[c] + "</button>";
+    }
+    html += "</div><div id='detalheClubeBox'></div></div>";
+
     var artilheiros = [
       ["1º", "Pedro", "Flamengo", "21"],
       ["1º", "Kevin Viveros", "Athletico-PR", "21"],
@@ -622,23 +687,6 @@ document.addEventListener('click', event => {
     var nav = document.querySelector("header, nav");
     if (nav) nav.insertAdjacentElement("afterend", box);
     else document.body.prepend(box);
+    selecionarClube("Flamengo");
   }
-
-  function mostrarVideosFutNews(v) {
-    if (!v || !v.items) return;
-    var alvo = document.getElementById("videosFutNews");
-    if (!alvo) return;
-    var html = "<h2 style='font-size:24px;margin:36px 0 16px;color:#087b43;'>🎬 Melhores Momentos e Gols</h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;'>";
-    for (var i = 0; i < 4 && i < v.items.length; i++) {
-      var item = v.items[i];
-      var vid = (item.link || "").split("v=")[1] || "";
-      if (vid) {
-        html += "<div style='background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;'>" +
-          "<iframe width='100%' height='180' src='https://www." + "youtube" + ".com/embed/" + vid + "' frameborder='0' allowfullscreen style='border-radius:8px;'></iframe>" +
-          "<p style='margin:10px 0 0;font-weight:bold;font-size:14px;color:#111;'>" + item.title + "</p></div>";
-      }
-    }
-    alvo.innerHTML = html + "</div>";
-  }
-</script>
 </body></html>
