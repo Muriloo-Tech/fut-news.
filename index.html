@@ -544,32 +544,32 @@ document.addEventListener('click', event => {
     "Flamengo": {
       cor: "#c8102e",
       titulos2026: "Campeão Brasileiro Série A 2026, Bicampeão da Supercopa Rei e Campeão Carioca 2026.",
-      historia: "Fundado em 1895 como clube de regatas e com departamento de futebol desde 1912, o Clube de Regatas do Flamengo possui a maior torcida do Brasil. É multicampeão da Libertadores, Mundial Interclubes, Campeonato Brasileiro e Copa do Brasil."
+      historia: "Fundado em 1895 como clube de regatas e com futebol desde 1912, o Flamengo possui a maior torcida do Brasil e é multicampeão da Libertadores, Mundial Interclubes, Brasileirão e Copa do Brasil."
     },
     "Palmeiras": {
       cor: "#006437",
       titulos2026: "Vice-campeão Brasileiro 2026 e Campeão Paulista 2026.",
-      historia: "Fundado em 1914 por imigrantes italianos como Palestra Italia, a Sociedade Esportiva Palmeiras é um dos clubes mais vitoriosos da América do Sul, sendo o maior campeão nacional do Brasil e tricampeão da Copa Libertadores."
+      historia: "Fundado em 1914 por imigrantes italianos como Palestra Italia, o Palmeiras é o maior campeão nacional do Brasil e tricampeão da Copa Libertadores."
     },
     "Corinthians": {
       cor: "#111111",
       titulos2026: "Campeão da Copa do Brasil 2026 e vaga direta na Libertadores 2027.",
-      historia: "Fundado em 1910 por operários no bairro do Bom Retiro, o Sport Club Corinthians Paulista é conhecido como o Time do Povo. Possui dois títulos Mundiais da FIFA (2000 e 2012), Libertadores e diversos Brasileirões."
+      historia: "Fundado em 1910 no bairro do Bom Retiro, o Corinthians é conhecido como o Time do Povo, bicampeão Mundial da FIFA (2000 e 2012), campeão da Libertadores e multicampeão nacional."
     },
     "São Paulo": {
       cor: "#d91e18",
       titulos2026: "Classificado para a Libertadores 2027 via Brasileirão e semifinalista estadual.",
-      historia: "Fundado em 1930, o São Paulo Futebol Clube é o único clube brasileiro tricampeão mundial (1992, 1993 e 2005) e tricampeão da Copa Libertadores, além de hexacampeão do Campeonato Brasileiro."
+      historia: "Fundado em 1930, o São Paulo é o único clube brasileiro tricampeão mundial (1992, 1993 e 2005) e tricampeão da Libertadores, além de hexacampeão brasileiro."
     },
     "Cruzeiro": {
       cor: "#003399",
       titulos2026: "Campeão Mineiro 2026 e 3º colocado no Campeonato Brasileiro 2026.",
-      historia: "Fundado em 1921 em Belo Horizonte, o Cruzeiro Esporte Clube é um dos gigantes do futebol brasileiro, bicampeão da Copa Libertadores e hexacampeão da Copa do Brasil (maior vencedor da história do torneio)."
+      historia: "Fundado em 1921 em Belo Horizonte, o Cruzeiro é bicampeão da Copa Libertadores e o maior vencedor da história da Copa do Brasil, com seis títulos."
     },
     "Botafogo": {
       cor: "#222222",
-      titulos2026: "Quartas de final da Libertadores 2026 e destaque na base e revelações.",
-      historia: "O Botafogo de Futebol e Regatas é um dos clubes mais tradicionais do Brasil, famoso por ter cedido o maior número de jogadores à Seleção Brasileira em Copas do Mundo, incluindo ídolos como Garrincha e Nilton Santos."
+      titulos2026: "Quartas de final da Libertadores 2026 e destaque na revelação de jovens talentos.",
+      historia: "O Botafogo é um dos clubes mais tradicionais do país, famoso por ter cedido o maior número de jogadores à Seleção Brasileira em Copas do Mundo, com ídolos como Garrincha e Nilton Santos."
     }
   };
 
@@ -610,8 +610,8 @@ document.addEventListener('click', event => {
     if (!info || !painel) return;
     painel.innerHTML = "<div style='border-left:6px solid " + info.cor + ";background:#f9fafb;padding:18px;border-radius:8px;margin-top:16px;'>" +
       "<h3 style='margin:0 0 10px;font-size:21px;color:" + info.cor + ";'>" + nome + "</h3>" +
-      "<p style='margin:0 0 10px;font-size:15px;color:#111;'><strong>🏆 Conquistas e desempenho em 2026:</strong> " + info.titulos2026 + "</p>" +
-      "<p style='margin:0;font-size:15px;color:#444;line-height:1.5;'><strong>📖 História do clube:</strong> " + info.historia + "</p></div>";
+      "<p style='margin:0 0 10px;font-size:15px;color:#111;'><strong>Conquistas em 2026:</strong> " + info.titulos2026 + "</p>" +
+      "<p style='margin:0;font-size:15px;color:#444;line-height:1.5;'><strong>História:</strong> " + info.historia + "</p></div>";
   }
 
   function abrirNoticiaInterna(idx) {
@@ -628,11 +628,11 @@ document.addEventListener('click', event => {
     var img = n.thumbnail || (n.enclosure && n.enclosure.link) || "";
     var textoLimpo = (n.content || n.description || "").replace(/<[^>]*>?/gm, "");
     modal.innerHTML = "<div style='background:#fff;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;border-radius:12px;padding:24px;position:relative;font-family:Arial,sans-serif;'>" +
-      "<button onclick=\"document.getElementById('modalFutNews').style.display='none'\" style='position:sticky;top:0;float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;'>✕ Fechar</button>" +
+      "<button onclick=\"document.getElementById('modalFutNews').style.display='none'\" style='position:sticky;top:0;float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;'>Fechar</button>" +
       "<h2 style='margin:0 0 14px;color:#111;font-size:22px;clear:both;'>" + n.title + "</h2>" +
       (img ? "<img src='" + img + "' style='width:100%;max-height:320px;object-fit:cover;border-radius:8px;margin-bottom:16px;'>" : "") +
       "<p style='color:#333;font-size:16px;line-height:1.6;margin-bottom:20px;'>" + textoLimpo + "</p>" +
-      "<a href='" + n.link + "' target='_blank' style='display:inline-block;background:#087b43;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;'>Ver matéria completa na fonte ↗️</a>" +
+      "<a href='" + n.link + "' target='_blank' style='display:inline-block;background:#087b43;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;'>Ver matéria completa na fonte</a>" +
       "</div>";
     modal.style.display = "flex";
   }
@@ -651,12 +651,12 @@ document.addEventListener('click', event => {
       if (img) html += "<img src='" + img + "' style='width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;'>";
       html += "<h3 style='margin:0 0 8px;font-size:17px;color:#111;'>" + n.title + "</h3>";
       html += "<p style='margin:0 0 10px;color:#555;font-size:14px;'>" + n.description.replace(/<[^>]*>?/gm, "").slice(0, 115) + "...</p>";
-      html += "<span style='color:#087b43;font-weight:bold;font-size:13px;'>Ler notícia aqui →</span></article>";
+      html += "<span style='color:#087b43;font-weight:bold;font-size:13px;'>Ler notícia aqui</span></article>";
     }
     html += "</div>";
 
     html += "<div id='secaoClubesFutNews' style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
-      "<h2 style='font-size:24px;margin:0 0 12px;color:#087b43;'>🛡️ Clubes Brasileiros — Títulos 2026 e História</h2>" +
+      "<h2 style='font-size:24px;margin:0 0 12px;color:#087b43;'>Clubes Brasileiros — Títulos 2026 e História</h2>" +
       "<p style='margin:0 0 14px;color:#555;font-size:14px;'>Clique em um clube abaixo para ver o resumo da temporada 2026 e sua história:</p>" +
       "<div style='display:flex;flex-wrap:wrap;gap:10px;'>";
     var nomesClubes = ["Flamengo", "Palmeiras", "Corinthians", "São Paulo", "Cruzeiro", "Botafogo"];
@@ -675,7 +675,7 @@ document.addEventListener('click', event => {
       ["7º", "Calleri", "São Paulo", "12"]
     ];
     html += "<div style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
-      "<h2 style='font-size:24px;margin:0 0 14px;color:#087b43;'>⚽ Artilheiros do Brasileirão 2026</h2>" +
+      "<h2 style='font-size:24px;margin:0 0 14px;color:#087b43;'>Artilheiros do Brasileirão 2026</h2>" +
       "<table style='width:100%;border-collapse:collapse;text-align:left;font-size:15px;'>" +
       "<thead><tr style='background:#087b43;color:#fff;'><th style='padding:10px;'>Pos</th><th style='padding:10px;'>Jogador</th><th style='padding:10px;'>Time</th><th style='padding:10px;'>Gols</th></tr></thead><tbody>";
     for (var a = 0; a < artilheiros.length; a++) {
@@ -689,4 +689,9 @@ document.addEventListener('click', event => {
     else document.body.prepend(box);
     selecionarClube("Flamengo");
   }
+
+  function mostrarVideosFutNews(v) {
+    if (!v || !v.items) return;
+    var alvo = document.getElementById("videosFutNews");
+    if (!alvo) return;
 </body></html>
