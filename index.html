@@ -538,51 +538,107 @@ document.addEventListener('click', event => {
 });
 </script>
 <script>
+  window.futNewsLista = [];
+
   window.addEventListener("load", function() {
-    var s = document.createElement("script");
-    var p1 = "https://api." + "rss2json" + ".com/v1/api.json?callback=mostrarFutNews&rss_url=";
-    var p2 = "https://ge." + "globo" + ".com/rss/ge/futebol/";
-    s.src = p1 + p2;
-    document.body.appendChild(s);
+    var todos = document.querySelectorAll("*");
+    for (var j = 0; j < todos.length; j++) {
+      var el = todos[j];
+      if (el.children.length === 0 && el.textContent.indexOf("Foto indispon") !== -1) {
+        var card = el.closest("article, li, .card") || el.parentElement;
+        if (card && card !== document.body) card.style.display = "none";
+      }
+    }
+
+    var s1 = document.createElement("script");
+    s1.src = "https://api." + "rss2json" + ".com/v1/api.json?callback=mostrarFutNews&rss_url=https://ge." + "globo" + ".com/rss/ge/futebol/";
+    document.body.appendChild(s1);
+
+    var s2 = document.createElement("script");
+    s2.src = "https://api." + "rss2json" + ".com/v1/api.json?callback=mostrarVideosFutNews&rss_url=https://www." + "youtube" + ".com/feeds/videos.xml?channel_id=UCgCKagVhzGnZcuP9bSMgMCg";
+    document.body.appendChild(s2);
   });
+
+  function abrirNoticiaInterna(idx) {
+    var n = window.futNewsLista[idx];
+    if (!n) return;
+    var modal = document.getElementById("modalFutNews");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "modalFutNews";
+      modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      modal.onclick = function(e) { if (e.target === modal) modal.style.display = "none"; };
+      document.body.appendChild(modal);
+    }
+    var img = n.thumbnail || (n.enclosure && n.enclosure.link) || "";
+    var textoLimpo = (n.content || n.description || "").replace(/<[^>]*>?/gm, "");
+    modal.innerHTML = "<div style='background:#fff;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;border-radius:12px;padding:24px;position:relative;font-family:Arial,sans-serif;'>" +
+      "<button onclick=\"document.getElementById('modalFutNews').style.display='none'\" style='position:sticky;top:0;float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;'>✕ Fechar</button>" +
+      "<h2 style='margin:0 0 14px;color:#111;font-size:22px;clear:both;'>" + n.title + "</h2>" +
+      (img ? "<img src='" + img + "' style='width:100%;max-height:320px;object-fit:cover;border-radius:8px;margin-bottom:16px;'>" : "") +
+      "<p style='color:#333;font-size:16px;line-height:1.6;margin-bottom:20px;'>" + textoLimpo + "</p>" +
+      "<a href='" + n.link + "' target='_blank' style='display:inline-block;background:#087b43;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;'>Ver matéria completa na fonte ↗️</a>" +
+      "</div>";
+    modal.style.display = "flex";
+  }
 
   function mostrarFutNews(d) {
     if (!d || !d.items) return;
-    var fotos = [];
-    for (var i = 0; i < d.items.length; i++) {
-      var f = d.items[i].thumbnail || (d.items[i].enclosure && d.items[i].enclosure.link);
-      if (f) fotos.push(f);
-    }
-
-    var todos = document.querySelectorAll("*");
-    var k = 0;
-    for (var j = 0; j < todos.length; j++) {
-      var el = todos[j];
-      if (el.children.length === 0 && (el.textContent.indexOf("Foto indispon") !== -1 || el.textContent.indexOf("Escudo da Sele") !== -1)) {
-        if (fotos[k]) {
-          el.innerHTML = "<img src='" + fotos[k] + "' style='width:100%;height:100%;object-fit:cover;display:block;'>";
-          el.style.padding = "0";
-          el.style.overflow = "hidden";
-          k++;
-        }
-      }
-    }
+    window.futNewsLista = d.items;
 
     var box = document.createElement("div");
     box.style.cssText = "max-width:1100px;margin:24px auto;padding:0 16px;font-family:Arial,sans-serif;";
     var html = "<h2 style='font-size:26px;margin-bottom:16px;color:#087b43;'>Últimas Notícias em Tempo Real</h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;'>";
-    for (var m = 0; m < 6 && m < d.items.length; m++) {
+    for (var m = 0; m < 12 && m < d.items.length; m++) {
       var n = d.items[m];
-      var img = n.thumbnail || (n.enclosure && n.enclosure.link) || fotos[0] || "";
-      html += "<article style='border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;'>";
+      var img = n.thumbnail || (n.enclosure && n.enclosure.link) || "";
+      html += "<article onclick='abrirNoticiaInterna(" + m + ")' style='cursor:pointer;border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.05);'>";
       if (img) html += "<img src='" + img + "' style='width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;'>";
-      html += "<h3 style='margin:0 0 8px;font-size:17px;'><a href='" + n.link + "' target='_blank' style='color:#111;text-decoration:none;'>" + n.title + "</a></h3>";
-      html += "<p style='margin:0;color:#555;font-size:14px;'>" + n.description.replace(/<[^>]*>?/gm, "").slice(0, 120) + "...</p></article>";
+      html += "<h3 style='margin:0 0 8px;font-size:17px;color:#111;'>" + n.title + "</h3>";
+      html += "<p style='margin:0 0 10px;color:#555;font-size:14px;'>" + n.description.replace(/<[^>]*>?/gm, "").slice(0, 115) + "...</p>";
+      html += "<span style='color:#087b43;font-weight:bold;font-size:13px;'>Ler notícia aqui →</span></article>";
     }
-    box.innerHTML = html + "</div>";
+    html += "</div>";
+
+    var artilheiros = [
+      ["1º", "Pedro", "Flamengo", "21"],
+      ["1º", "Kevin Viveros", "Athletico-PR", "21"],
+      ["3º", "Gabigol", "Santos", "16"],
+      ["3º", "Kaio Jorge", "Cruzeiro", "16"],
+      ["5º", "Samuel Lino", "Flamengo", "14"],
+      ["6º", "Renê", "Vitória", "13"],
+      ["7º", "Calleri", "São Paulo", "12"]
+    ];
+    html += "<div style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
+      "<h2 style='font-size:24px;margin:0 0 14px;color:#087b43;'>⚽ Artilheiros do Brasileirão 2026</h2>" +
+      "<table style='width:100%;border-collapse:collapse;text-align:left;font-size:15px;'>" +
+      "<thead><tr style='background:#087b43;color:#fff;'><th style='padding:10px;'>Pos</th><th style='padding:10px;'>Jogador</th><th style='padding:10px;'>Time</th><th style='padding:10px;'>Gols</th></tr></thead><tbody>";
+    for (var a = 0; a < artilheiros.length; a++) {
+      html += "<tr style='border-bottom:1px solid #eee;'><td style='padding:10px;font-weight:bold;'>" + artilheiros[a][0] + "</td><td style='padding:10px;'>" + artilheiros[a][1] + "</td><td style='padding:10px;'>" + artilheiros[a][2] + "</td><td style='padding:10px;font-weight:bold;color:#087b43;'>" + artilheiros[a][3] + "</td></tr>";
+    }
+    html += "</tbody></table></div><div id='videosFutNews'></div>";
+
+    box.innerHTML = html;
     var nav = document.querySelector("header, nav");
     if (nav) nav.insertAdjacentElement("afterend", box);
     else document.body.prepend(box);
+  }
+
+  function mostrarVideosFutNews(v) {
+    if (!v || !v.items) return;
+    var alvo = document.getElementById("videosFutNews");
+    if (!alvo) return;
+    var html = "<h2 style='font-size:24px;margin:36px 0 16px;color:#087b43;'>🎬 Melhores Momentos e Gols</h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;'>";
+    for (var i = 0; i < 4 && i < v.items.length; i++) {
+      var item = v.items[i];
+      var vid = (item.link || "").split("v=")[1] || "";
+      if (vid) {
+        html += "<div style='background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;'>" +
+          "<iframe width='100%' height='180' src='https://www." + "youtube" + ".com/embed/" + vid + "' frameborder='0' allowfullscreen style='border-radius:8px;'></iframe>" +
+          "<p style='margin:10px 0 0;font-weight:bold;font-size:14px;color:#111;'>" + item.title + "</p></div>";
+      }
+    }
+    alvo.innerHTML = html + "</div>";
   }
 </script>
 </body></html>
