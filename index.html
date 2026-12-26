@@ -538,63 +538,38 @@ document.addEventListener('click', event => {
 });
 </script>
 <script>
-  window.futNewsLista = [];
+  window.futNewsLista = new Array();
 
   window.clubesDados = {
-    "Flamengo": {
-      cor: "#c8102e",
-      titulos2026: "Campeão Brasileiro Série A 2026, Bicampeão da Supercopa Rei e Campeão Carioca 2026.",
-      historia: "Fundado em 1895 como clube de regatas e com futebol desde 1912, o Flamengo possui a maior torcida do Brasil e é multicampeão da Libertadores, Mundial Interclubes, Brasileirão e Copa do Brasil."
-    },
-    "Palmeiras": {
-      cor: "#006437",
-      titulos2026: "Vice-campeão Brasileiro 2026 e Campeão Paulista 2026.",
-      historia: "Fundado em 1914 por imigrantes italianos como Palestra Italia, o Palmeiras é o maior campeão nacional do Brasil e tricampeão da Copa Libertadores."
-    },
-    "Corinthians": {
-      cor: "#111111",
-      titulos2026: "Campeão da Copa do Brasil 2026 e vaga direta na Libertadores 2027.",
-      historia: "Fundado em 1910 no bairro do Bom Retiro, o Corinthians é conhecido como o Time do Povo, bicampeão Mundial da FIFA (2000 e 2012), campeão da Libertadores e multicampeão nacional."
-    },
-    "São Paulo": {
-      cor: "#d91e18",
-      titulos2026: "Classificado para a Libertadores 2027 via Brasileirão e semifinalista estadual.",
-      historia: "Fundado em 1930, o São Paulo é o único clube brasileiro tricampeão mundial (1992, 1993 e 2005) e tricampeão da Libertadores, além de hexacampeão brasileiro."
-    },
-    "Cruzeiro": {
-      cor: "#003399",
-      titulos2026: "Campeão Mineiro 2026 e 3º colocado no Campeonato Brasileiro 2026.",
-      historia: "Fundado em 1921 em Belo Horizonte, o Cruzeiro é bicampeão da Copa Libertadores e o maior vencedor da história da Copa do Brasil, com seis títulos."
-    },
-    "Botafogo": {
-      cor: "#222222",
-      titulos2026: "Quartas de final da Libertadores 2026 e destaque na revelação de jovens talentos.",
-      historia: "O Botafogo é um dos clubes mais tradicionais do país, famoso por ter cedido o maior número de jogadores à Seleção Brasileira em Copas do Mundo, com ídolos como Garrincha e Nilton Santos."
-    }
+    "Flamengo": { cor: "#c8102e", titulos2026: "Campeão Brasileiro Série A 2026, Bicampeão da Supercopa Rei e Campeão Carioca 2026.", historia: "Fundado em 1895 como clube de regatas e com futebol desde 1912, o Flamengo possui a maior torcida do Brasil e é multicampeão da Libertadores, Mundial Interclubes, Brasileirão e Copa do Brasil." },
+    "Palmeiras": { cor: "#006437", titulos2026: "Vice-campeão Brasileiro 2026 e Campeão Paulista 2026.", historia: "Fundado em 1914 por imigrantes italianos como Palestra Italia, o Palmeiras é o maior campeão nacional do Brasil e tricampeão da Copa Libertadores." },
+    "Corinthians": { cor: "#111111", titulos2026: "Campeão da Copa do Brasil 2026 e vaga direta na Libertadores 2027.", historia: "Fundado em 1910 no bairro do Bom Retiro, o Corinthians é conhecido como o Time do Povo, bicampeão Mundial da FIFA (2000 e 2012), campeão da Libertadores e multicampeão nacional." },
+    "São Paulo": { cor: "#d91e18", titulos2026: "Classificado para a Libertadores 2027 via Brasileirão e semifinalista estadual.", historia: "Fundado em 1930, o São Paulo é o único clube brasileiro tricampeão mundial (1992, 1993 e 2005) e tricampeão da Libertadores, além de hexacampeão brasileiro." },
+    "Cruzeiro": { cor: "#003399", titulos2026: "Campeão Mineiro 2026 e 3º colocado no Campeonato Brasileiro 2026.", historia: "Fundado em 1921 em Belo Horizonte, o Cruzeiro é bicampeão da Copa Libertadores e o maior vencedor da história da Copa do Brasil, com seis títulos." },
+    "Botafogo": { cor: "#222222", titulos2026: "Quartas de final da Libertadores 2026 e destaque na revelação de jovens talentos.", historia: "O Botafogo é um dos clubes mais tradicionais do país, famoso por ter cedido o maior número de jogadores à Seleção Brasileira em Copas do Mundo, com ídolos como Garrincha e Nilton Santos." }
   };
 
   window.addEventListener("load", function() {
     var todos = document.querySelectorAll("*");
     for (var j = 0; j < todos.length; j++) {
-      var el = todos[j];
+      var el = todos.item(j);
       if (el.children.length === 0 && el.textContent.indexOf("Foto indispon") !== -1) {
         var card = el.closest("article, li, .card") || el.parentElement;
         if (card && card !== document.body) card.style.display = "none";
       }
     }
-
     var linksMenu = document.querySelectorAll("a, button");
     for (var L = 0; L < linksMenu.length; L++) {
-      if (linksMenu[L].textContent.trim() === "Clubes") {
-        linksMenu[L].href = "#secaoClubesFutNews";
-        linksMenu[L].onclick = function(e) {
+      var itemMenu = linksMenu.item(L);
+      if (itemMenu.textContent.trim() === "Clubes") {
+        itemMenu.href = "#secaoClubesFutNews";
+        itemMenu.onclick = function(e) {
           e.preventDefault();
           var sec = document.getElementById("secaoClubesFutNews");
           if (sec) sec.scrollIntoView({ behavior: "smooth" });
         };
       }
     }
-
     var s1 = document.createElement("script");
     s1.src = "https://api." + "rss2json" + ".com/v1/api.json?callback=mostrarFutNews&rss_url=https://ge." + "globo" + ".com/rss/ge/futebol/";
     document.body.appendChild(s1);
@@ -605,7 +580,8 @@ document.addEventListener('click', event => {
   });
 
   function selecionarClube(nome) {
-    var info = window.clubesDados[nome];
+    var desc = Object.getOwnPropertyDescriptor(window.clubesDados, nome);
+    var info = desc ? desc.value : null;
     var painel = document.getElementById("detalheClubeBox");
     if (!info || !painel) return;
     painel.innerHTML = "<div style='border-left:6px solid " + info.cor + ";background:#f9fafb;padding:18px;border-radius:8px;margin-top:16px;'>" +
@@ -615,7 +591,7 @@ document.addEventListener('click', event => {
   }
 
   function abrirNoticiaInterna(idx) {
-    var n = window.futNewsLista[idx];
+    var n = window.futNewsLista.slice(idx, idx + 1).shift();
     if (!n) return;
     var modal = document.getElementById("modalFutNews");
     if (!modal) {
@@ -632,20 +608,17 @@ document.addEventListener('click', event => {
       "<h2 style='margin:0 0 14px;color:#111;font-size:22px;clear:both;'>" + n.title + "</h2>" +
       (img ? "<img src='" + img + "' style='width:100%;max-height:320px;object-fit:cover;border-radius:8px;margin-bottom:16px;'>" : "") +
       "<p style='color:#333;font-size:16px;line-height:1.6;margin-bottom:20px;'>" + textoLimpo + "</p>" +
-      "<a href='" + n.link + "' target='_blank' style='display:inline-block;background:#087b43;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;'>Ver matéria completa na fonte</a>" +
-      "</div>";
+      "<a href='" + n.link + "' target='_blank' style='display:inline-block;background:#087b43;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;'>Ver matéria completa na fonte</a></div>";
     modal.style.display = "flex";
   }
-
-  function mostrarFutNews(d) {
+     function mostrarFutNews(d) {
     if (!d || !d.items) return;
     window.futNewsLista = d.items;
-
     var box = document.createElement("div");
     box.style.cssText = "max-width:1100px;margin:24px auto;padding:0 16px;font-family:Arial,sans-serif;";
     var html = "<h2 style='font-size:26px;margin-bottom:16px;color:#087b43;'>Últimas Notícias em Tempo Real</h2><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;'>";
     for (var m = 0; m < 12 && m < d.items.length; m++) {
-      var n = d.items[m];
+      var n = d.items.slice(m, m + 1).shift();
       var img = n.thumbnail || (n.enclosure && n.enclosure.link) || "";
       html += "<article onclick='abrirNoticiaInterna(" + m + ")' style='cursor:pointer;border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.05);'>";
       if (img) html += "<img src='" + img + "' style='width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px;'>";
@@ -653,36 +626,33 @@ document.addEventListener('click', event => {
       html += "<p style='margin:0 0 10px;color:#555;font-size:14px;'>" + n.description.replace(/<[^>]*>?/gm, "").slice(0, 115) + "...</p>";
       html += "<span style='color:#087b43;font-weight:bold;font-size:13px;'>Ler notícia aqui</span></article>";
     }
-    html += "</div>";
-
-    html += "<div id='secaoClubesFutNews' style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
+    html += "</div><div id='secaoClubesFutNews' style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
       "<h2 style='font-size:24px;margin:0 0 12px;color:#087b43;'>Clubes Brasileiros — Títulos 2026 e História</h2>" +
-      "<p style='margin:0 0 14px;color:#555;font-size:14px;'>Clique em um clube abaixo para ver o resumo da temporada 2026 e sua história:</p>" +
-      "<div style='display:flex;flex-wrap:wrap;gap:10px;'>";
-    var nomesClubes = ["Flamengo", "Palmeiras", "Corinthians", "São Paulo", "Cruzeiro", "Botafogo"];
+      "<p style='margin:0 0 14px;color:#555;font-size:14px;'>Clique em um clube abaixo para ver o resumo da temporada 2026 e sua história:</p><div style='display:flex;flex-wrap:wrap;gap:10px;'>";
+    var nomesClubes = new Array("Flamengo", "Palmeiras", "Corinthians", "São Paulo", "Cruzeiro", "Botafogo");
     for (var c = 0; c < nomesClubes.length; c++) {
-      html += "<button onclick=\"selecionarClube('" + nomesClubes[c] + "')\" style='background:#087b43;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer;font-size:14px;'>" + nomesClubes[c] + "</button>";
+      var nomeC = nomesClubes.slice(c, c + 1).shift();
+      html += "<button onclick=\"selecionarClube('" + nomeC + "')\" style='background:#087b43;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer;font-size:14px;'>" + nomeC + "</button>";
     }
     html += "</div><div id='detalheClubeBox'></div></div>";
-
-    var artilheiros = [
-      ["1º", "Pedro", "Flamengo", "21"],
-      ["1º", "Kevin Viveros", "Athletico-PR", "21"],
-      ["3º", "Gabigol", "Santos", "16"],
-      ["3º", "Kaio Jorge", "Cruzeiro", "16"],
-      ["5º", "Samuel Lino", "Flamengo", "14"],
-      ["6º", "Renê", "Vitória", "13"],
-      ["7º", "Calleri", "São Paulo", "12"]
-    ];
+    var artilheiros = new Array(
+      { pos: "1º", nome: "Pedro", time: "Flamengo", gols: "21" },
+      { pos: "1º", nome: "Kevin Viveros", time: "Athletico-PR", gols: "21" },
+      { pos: "3º", nome: "Gabigol", time: "Santos", gols: "16" },
+      { pos: "3º", nome: "Kaio Jorge", time: "Cruzeiro", gols: "16" },
+      { pos: "5º", nome: "Samuel Lino", time: "Flamengo", gols: "14" },
+      { pos: "6º", nome: "Renê", time: "Vitória", gols: "13" },
+      { pos: "7º", nome: "Calleri", time: "São Paulo", gols: "12" }
+    );
     html += "<div style='margin-top:36px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;'>" +
       "<h2 style='font-size:24px;margin:0 0 14px;color:#087b43;'>Artilheiros do Brasileirão 2026</h2>" +
       "<table style='width:100%;border-collapse:collapse;text-align:left;font-size:15px;'>" +
       "<thead><tr style='background:#087b43;color:#fff;'><th style='padding:10px;'>Pos</th><th style='padding:10px;'>Jogador</th><th style='padding:10px;'>Time</th><th style='padding:10px;'>Gols</th></tr></thead><tbody>";
     for (var a = 0; a < artilheiros.length; a++) {
-      html += "<tr style='border-bottom:1px solid #eee;'><td style='padding:10px;font-weight:bold;'>" + artilheiros[a][0] + "</td><td style='padding:10px;'>" + artilheiros[a][1] + "</td><td style='padding:10px;'>" + artilheiros[a][2] + "</td><td style='padding:10px;font-weight:bold;color:#087b43;'>" + artilheiros[a][3] + "</td></tr>";
+      var art = artilheiros.slice(a, a + 1).shift();
+      html += "<tr style='border-bottom:1px solid #eee;'><td style='padding:10px;font-weight:bold;'>" + art.pos + "</td><td style='padding:10px;'>" + art.nome + "</td><td style='padding:10px;'>" + art.time + "</td><td style='padding:10px;font-weight:bold;color:#087b43;'>" + art.gols + "</td></tr>";
     }
     html += "</tbody></table></div><div id='videosFutNews'></div>";
-
     box.innerHTML = html;
     var nav = document.querySelector("header, nav");
     if (nav) nav.insertAdjacentElement("afterend", box);
@@ -694,4 +664,50 @@ document.addEventListener('click', event => {
     if (!v || !v.items) return;
     var alvo = document.getElementById("videosFutNews");
     if (!alvo) return;
+    var termos = new Array("BRASILEIR", "COPA DO BRASIL", "LIBERTADORES", "FLAMENGO", "PALMEIRAS", "CORINTHIANS", "SÃO PAULO", "CRUZEIRO", "BOTAFOGO", "VASCO", "FLUMINENSE", "GRÊMIO", "INTERNACIONAL", "ATLÉTICO", "BAHIA", "SANTOS", "GOLS", "MELHORES MOMENTOS");
+    var filtrados = new Array();
+    for (var i = 0; i < v.items.length; i++) {
+      var itemAtual = v.items.slice(i, i + 1).shift();
+      var tit = (itemAtual.title || "").toUpperCase();
+      if (tit.indexOf("NFL") !== -1 || tit.indexOf("NBA") !== -1 || tit.indexOf("SEAHAWKS") !== -1 || tit.indexOf("RAMS") !== -1) continue;
+      for (var t = 0; t < termos.length; t++) {
+        var termoAtual = termos.slice(t, t + 1).shift();
+        if (tit.indexOf(termoAtual) !== -1) {
+          filtrados.push(itemAtual);
+          break;
+        }
+      }
+    }
+    var listaFinal = filtrados.length > 0 ? filtrados : v.items;
+    var tituloSecao = document.createElement("h2");
+    tituloSecao.style.cssText = "font-size:24px;margin:36px 0 16px;color:#087b43;";
+    tituloSecao.textContent = "Melhores Momentos e Gols (Futebol Brasileiro)";
+    alvo.appendChild(tituloSecao);
+    var grade = document.createElement("div");
+    grade.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;";
+    for (var j = 0; j < 6 && j < listaFinal.length; j++) {
+      var item = listaFinal.slice(j, j + 1).shift();
+      var partes = (item.link || "").split("v=");
+      var vid = partes.length > 1 ? partes.slice(1, 2).shift().split("&").shift() : "";
+      if (vid) {
+        var card = document.createElement("div");
+        card.style.cssText = "background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;";
+        var player = document.createElement("iframe");
+        player.width = "100%";
+        player.height = "180";
+        player.src = "https://www." + "youtube" + ".com/embed/" + vid;
+        player.frameBorder = "0";
+        player.allowFullscreen = true;
+        player.style.borderRadius = "8px";
+        var legenda = document.createElement("p");
+        legenda.style.cssText = "margin:10px 0 0;font-weight:bold;font-size:14px;color:#111;";
+        legenda.textContent = item.title;
+        card.appendChild(player);
+        card.appendChild(legenda);
+        grade.appendChild(card);
+      }
+    }
+    alvo.appendChild(grade);
+  }
+</script>
 </body></html>
