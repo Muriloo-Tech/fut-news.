@@ -839,4 +839,192 @@ document.addEventListener('click', event => {
     document.head.appendChild(m1);
   })();
 </script>
+     <script>
+  function normalizarTextoFutNews(txt) {
+    var s = (txt || "").toLowerCase();
+    var de = "áàãâäéèêëíìîïóòõôöúùûüçñ";
+    var para = "aaaaaeeeeiiiiooooouuuucn";
+    var res = "";
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      var idx = de.indexOf(ch);
+      res += (idx !== -1) ? para.charAt(idx) : ch;
+    }
+    return res;
+  }
+
+  function pegarCampoBuscaFutNews() {
+    var candidatos = document.getElementsByTagName("input");
+    for (var i = 0; i < candidatos.length; i++) {
+      var inp = candidatos.item(i);
+      var tipo = (inp.type || "").toLowerCase();
+      if ((tipo === "text" || tipo === "search" || tipo === "") && inp.offsetParent !== null) {
+        return inp;
+      }
+    }
+    return null;
+  }
+
+  function filtrarNoticiasFutNews(rolar) {
+    var inputBusca = pegarCampoBuscaFutNews();
+    var grade = document.getElementById("gradeNoticiasFutNews");
+    if (!inputBusca || !grade) return;
+    var termo = normalizarTextoFutNews(inputBusca.value).trim();
+    var cards = grade.querySelectorAll("article");
+    var visiveis = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards.item(i);
+      var texto = normalizarTextoFutNews(card.textContent);
+      var mostrar = (!termo || texto.indexOf(termo) !== -1);
+      card.style.display = mostrar ? "block" : "none";
+      if (mostrar) visiveis++;
+    }
+    var avisoVazio = document.getElementById("avisoBuscaVaziaFutNews");
+    if (!avisoVazio) {
+      avisoVazio = document.createElement("p");
+      avisoVazio.id = "avisoBuscaVaziaFutNews";
+      avisoVazio.style.cssText = "display:none;color:#666;font-size:15px;padding:12px 0;margin:0;";
+      grade.parentNode.insertBefore(avisoVazio, grade.nextSibling);
+    }
+    if (termo !== "" && cards.length > 0 && visiveis === 0) {
+      avisoVazio.textContent = "Nenhuma notícia encontrada para \"" + inputBusca.value.trim() + "\".";
+      avisoVazio.style.display = "block";
+    } else {
+      avisoVazio.style.display = "none";
+    }
+    if (rolar === true) {
+      var box = document.getElementById("boxPrincipalFutNews");
+      if (box) box.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  function ativarBotaoWhatsAppFutNews() {
+    var origAbrir = window.abrirNoticiaInterna;
+    if (typeof origAbrir === "function" && !origAbrir.futZapAtivo) {
+      var novaAbrir = function(idx) {
+        origAbrir(idx);
+        var n = window.futNewsLista ? window.futNewsLista.slice(idx, idx + 1).shift() : null;
+        var modal = document.getElementById("modalFutNews");
+        if (n && modal && !modal.querySelector(".btn-zap-fut")) {
+          var caixa = modal.querySelector("div");
+          var linkFonte = caixa ? caixa.querySelector("a") : null;
+          if (caixa && linkFonte) {
+            var barraBotoes = document.createElement("div");
+            barraBotoes.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;";
+            linkFonte.parentNode.insertBefore(barraBotoes, linkFonte);
+            barraBotoes.appendChild(linkFonte);
+
+            var btnZap = document.createElement("a");
+            btnZap.className = "btn-zap-fut";
+            btnZap.target = "_blank";
+            btnZap.textContent = "Compartilhar no WhatsApp";
+            btnZap.style.cssText = "display:inline-block;background:#25D366;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;";
+            var urlSite = window.location.href.split("#").shift();
+            var msg = encodeURIComponent("Olha essa notícia no FUT NEWS: " + n.title + " — " + urlSite);
+            btnZap.href = "https://api." + "whatsapp" + ".com/send?text=" + msg;
+            barraBotoes.appendChild(btnZap);
+          }
+        }
+      };
+      novaAbrir.futZapAtivo = true;
+      window.abrirNoticiaInterna = novaAbrir;
+    }
+  }
+
+  ativarBotaoWhatsAppFutNews();
+
+  window.addEventListener("load", function() {
+    ativarBotaoWhatsAppFutNews();
+
+    var inputBusca = pegarCampoBuscaFutNews();
+    if (inputBusca) {
+      inputBusca.placeholder = "Filtrar notícias por time ou assunto...";
+      inputBusca.addEventListener("input", function() { filtrarNoticiasFutNews(false); });
+      inputBusca.addEventListener("keyup", function(e) {
+        filtrarNoticiasFutNews(e && e.key === "Enter");
+      });
+      var formBusca = inputBusca.closest("form");
+      if (formBusca) {
+        formBusca.addEventListener("submit", function(e) {
+          e.preventDefault();
+          filtrarNoticiasFutNews(true);
+        });
+      }
+      var botoesTopo = document.querySelectorAll("header button, nav button");
+      for (var b = 0; b < botoesTopo.length; b++) {
+        var btnB = botoesTopo.item(b);
+        if ((btnB.textContent || "").trim() === "Buscar") {
+          btnB.addEventListener("click", function(e) {
+            e.preventDefault();
+            filtrarNoticiasFutNews(true);
+          });
+        }
+      }
+    }
+
+    var tentativas = 0;
+    var timerAbas = setInterval(function() {
+      tentativas++;
+      if (tentativas > 30) { clearInterval(timerAbas); return; }
+      var tabelas = document.querySelectorAll("#boxPrincipalFutNews table");
+      if (tabelas.length === 0) return;
+      clearInterval(timerAbas);
+
+      filtrarNoticiasFutNews(false);
+
+      var cardArtilheiros = tabelas.item(0).closest("div");
+      if (!cardArtilheiros || document.getElementById("abasDadosFutNews")) return;
+
+      var barraAbas = document.createElement("div");
+      barraAbas.id = "abasDadosFutNews";
+      barraAbas.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;border-bottom:2px solid #eee;padding-bottom:12px;";
+      barraAbas.innerHTML = "<button id='tabBtnArt' style='background:#087b43;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer;'>Artilheiros 2026</button>" +
+        "<button id='tabBtnTab' style='background:#f0f2f1;color:#111;border:none;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer;'>Tabela Série A (G6 e Z4)</button>";
+
+      var tituloArt = cardArtilheiros.querySelector("h2");
+      var tabelaArt = cardArtilheiros.querySelector("table");
+
+      var divTabela = document.createElement("div");
+      divTabela.id = "painelTabelaSerieA";
+      divTabela.style.cssText = "display:none;overflow-x:auto;";
+      var times = new Array(
+        { pos: "1º", zona: "#087b43", nome: "Flamengo", pts: "78", j: "38", v: "24" },
+        { pos: "2º", zona: "#087b43", nome: "Palmeiras", pts: "74", j: "38", v: "22" },
+        { pos: "3º", zona: "#087b43", nome: "Cruzeiro", pts: "72", j: "38", v: "21" },
+        { pos: "4º", zona: "#087b43", nome: "Botafogo", pts: "64", j: "38", v: "18" },
+        { pos: "5º", zona: "#1d70b8", nome: "Bahia", pts: "60", j: "38", v: "17" },
+        { pos: "6º", zona: "#1d70b8", nome: "São Paulo", pts: "58", j: "38", v: "16" },
+        { pos: "17º", zona: "#d91e18", nome: "Criciúma", pts: "38", j: "38", v: "9" },
+        { pos: "18º", zona: "#d91e18", nome: "Cuiabá", pts: "35", j: "38", v: "8" },
+        { pos: "19º", zona: "#d91e18", nome: "Juventude", pts: "33", j: "38", v: "7" },
+        { pos: "20º", zona: "#d91e18", nome: "Atlético-GO", pts: "30", j: "38", v: "6" }
+      );
+      var tHtml = "<table style='width:100%;border-collapse:collapse;text-align:left;font-size:15px;'><thead><tr style='background:#087b43;color:#fff;'><th style='padding:10px;'>Pos</th><th style='padding:10px;'>Clube</th><th style='padding:10px;'>Pts</th><th style='padding:10px;'>J</th><th style='padding:10px;'>V</th></tr></thead><tbody>";
+      for (var t = 0; t < times.length; t++) {
+        var tm = times.slice(t, t + 1).shift();
+        tHtml += "<tr style='border-bottom:1px solid #eee;'><td style='padding:10px;font-weight:bold;color:" + tm.zona + ";'>" + tm.pos + "</td><td style='padding:10px;font-weight:bold;'>" + tm.nome + "</td><td style='padding:10px;font-weight:bold;color:#087b43;'>" + tm.pts + "</td><td style='padding:10px;'>" + tm.j + "</td><td style='padding:10px;'>" + tm.v + "</td></tr>";
+      }
+      tHtml += "</tbody></table><p style='margin:10px 0 0;font-size:12px;color:#666;'>Verde: Libertadores direta | Azul: Pré-Libertadores | Vermelho: Zona de rebaixamento</p>";
+      divTabela.innerHTML = tHtml;
+
+      cardArtilheiros.insertBefore(barraAbas, tituloArt);
+      cardArtilheiros.appendChild(divTabela);
+
+      var btnA = document.getElementById("tabBtnArt");
+      var btnT = document.getElementById("tabBtnTab");
+      btnA.onclick = function() {
+        btnA.style.background = "#087b43"; btnA.style.color = "#fff";
+        btnT.style.background = "#f0f2f1"; btnT.style.color = "#111";
+        tituloArt.style.display = "block"; tabelaArt.style.display = "table";
+        divTabela.style.display = "none";
+      };
+      btnT.onclick = function() {
+        btnT.style.background = "#087b43"; btnT.style.color = "#fff";
+        btnA.style.background = "#f0f2f1"; btnA.style.color = "#111";
+        tituloArt.style.display = "none"; tabelaArt.style.display = "none";
+        divTabela.style.display = "block";
+      };
+    }, 300);
+  });
+</script>
 </body></html>
