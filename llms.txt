@@ -1,0 +1,11 @@
+# FUT NEWS — Portal de Futebol Brasileiro
+
+> Portal independente de notícias em tempo real, tabela do Campeonato Brasileiro Série A, artilharia, mercado da bola, história dos clubes e quiz interativo sobre futebol brasileiro.
+
+## Página Principal
+- https://muriloo-tech.github.io/fut-news/ — Últimas notícias do futebol brasileiro atualizadas automaticamente, busca por clubes, tabela da Série A, artilheiros 2026, central do mercado da bola e desafio do futebol.
+
+## Temas Cobertos
+- Campeonato Brasileiro Série A, Copa do Brasil e Libertadores
+- Mercado da bola, transferências e contratações de clubes brasileiros
+- Estatísticas de artilheiros e história dos principais clubes do Brasil (Flamengo, Palmeiras, Corinthians, São Paulo, Cruzeiro, Botafogo, Bahia, Vitória, Santos, Grêmio e Internacional)
