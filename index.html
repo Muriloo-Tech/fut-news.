@@ -958,4 +958,97 @@ document.addEventListener('click', event => {
     }, 300);
   });
 </script>
+     <script>
+  window.futMerc = new Array();
+  window.futQuiz = new Array(
+    { q: "Único clube brasileiro tricampeão mundial?", o: new Array("Flamengo", "São Paulo", "Santos", "Palmeiras"), c: 1 },
+    { q: "Maior campeão da Copa do Brasil?", o: new Array("Cruzeiro", "Grêmio", "Flamengo", "Corinthians"), c: 0 },
+    { q: "Primeiro campeão brasileiro (1959)?", o: new Array("Santos", "Bahia", "Botafogo", "Vasco"), c: 1 },
+    { q: "Quantas Copas do Mundo o Brasil tem?", o: new Array("4", "5", "6", "3"), c: 1 },
+    { q: "Nome oficial do Maracanã?", o: new Array("Jornalista Mário Filho", "Morumbi", "Vila Belmiro", "Mineirão"), c: 0 }
+  );
+  window.futQi = 0; window.futQp = 0; window.futTravado = false;
+
+  function toggleDarkFut() {
+    var a = document.body.classList.toggle("fut-dark");
+    localStorage.setItem("futNewsDark", a ? "1" : "0");
+    var b = document.getElementById("btnDarkModeFut");
+    if (b) b.textContent = a ? "☀️ Claro" : "🌙 Escuro";
+  }
+
+  function abrirMercFut(i) {
+    var n = window.futMerc.slice(i, i + 1).shift(); if (!n) return;
+    var md = document.getElementById("modalFutNews");
+    if (!md) { md = document.createElement("div"); md.id = "modalFutNews"; md.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;"; md.onclick = function(e) { if (e.target === md) md.style.display = "none"; }; document.body.appendChild(md); }
+    var lz = "https://api." + "whatsapp" + ".com/send?text=" + encodeURIComponent("Mercado no FUT NEWS: " + n.title + " — " + window.location.href.split("#").shift());
+    md.innerHTML = "<div style='background:#fff;max-width:650px;width:100%;max-height:85vh;overflow-y:auto;border-radius:12px;padding:20px;font-family:Arial,sans-serif;'><button onclick=\"document.getElementById('modalFutNews').style.display='none'\" style='float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;'>Fechar</button><h2 style='margin:0 0 12px;font-size:20px;clear:both;'>" + n.title + "</h2><p style='font-size:15px;line-height:1.5;margin-bottom:16px;'>" + (n.description || "").replace(/<[^>]*>?/gm, "") + "</p><a href='" + n.link + "' target='_blank' style='background:#087b43;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;margin-right:8px;'>Fonte</a><a href='" + lz + "' target='_blank' style='background:#25D366;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;'>WhatsApp</a></div>";
+    md.style.display = "flex";
+  }
+
+  function renderMercFut(d) {
+    if (!d || !d.items) return; window.futMerc = d.items;
+    var ls = document.getElementById("listaMercadoFutNews"); if (!ls) return;
+    var h = "", max = d.items.length < 6 ? d.items.length : 6;
+    for (var i = 0; i < max; i++) {
+      var it = d.items.slice(i, i + 1).shift(), up = (it.title || "").toUpperCase();
+      var tg = (up.indexOf("ANUNCIA") !== -1 || up.indexOf("CONTRATA") !== -1 || up.indexOf("OFICIAL") !== -1) ? "FECHADO" : "MERCADO";
+      h += "<div onclick='abrirMercFut(" + i + ")' style='cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;'><div><span style='background:" + (tg === "FECHADO" ? "#087b43" : "#d97706") + ";color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;'>" + tg + "</span><p style='margin:4px 0 0;font-weight:bold;font-size:14px;'>" + it.title + "</p></div><span style='color:#087b43;font-weight:bold;font-size:13px;'>Ler →</span></div>";
+    }
+    ls.innerHTML = h;
+  }
+
+  function renderQuizFut() {
+    window.futTravado = false;
+    var bx = document.getElementById("conteudoQuizFutNews"); if (!bx) return;
+    if (window.futQi >= window.futQuiz.length) {
+      var tz = encodeURIComponent("Acertei " + window.futQp + "/" + window.futQuiz.length + " no Quiz do FUT NEWS! Tente bater: " + window.location.href.split("#").shift());
+      bx.innerHTML = "<div style='text-align:center;'><h3 style='color:#087b43;'>Placar: " + window.futQp + " de " + window.futQuiz.length + " acertos!</h3><a href='https://api." + "whatsapp" + ".com/send?text=" + tz + "' target='_blank' style='background:#25D366;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;margin-right:8px;'>Desafiar no WhatsApp</a><button onclick='window.futQi=0;window.futQp=0;renderQuizFut();' style='background:#087b43;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;font-size:13px;'>Jogar de novo</button></div>";
+      return;
+    }
+    var at = window.futQuiz.slice(window.futQi, window.futQi + 1).shift();
+    var h = "<p style='margin:0 0 6px;font-size:12px;font-weight:bold;color:#087b43;'>PERGUNTA " + (window.futQi + 1) + "/" + window.futQuiz.length + " • PONTOS: " + window.futQp + "</p><h3 style='margin:0 0 12px;font-size:17px;'>" + at.q + "</h3><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;'>";
+    for (var i = 0; i < at.o.length; i++) h += "<button class='opcao-quiz-fut' onclick='respQuizFut(" + i + ")' style='text-align:left;background:#f4f6f5;color:#111;border:1px solid #ccc;border-radius:8px;padding:10px;font-weight:bold;cursor:pointer;'>" + at.o.slice(i, i + 1).shift() + "</button>";
+    bx.innerHTML = h + "</div><p id='fbQuizFut' style='margin:10px 0 0;font-weight:bold;font-size:14px;'></p>";
+  }
+
+  function respQuizFut(e) {
+    if (window.futTravado) return; window.futTravado = true;
+    var at = window.futQuiz.slice(window.futQi, window.futQi + 1).shift(), fb = document.getElementById("fbQuizFut");
+    if (e === at.c) { window.futQp++; if (fb) { fb.style.color = "#087b43"; fb.textContent = "⚽ Golaço!"; } }
+    else if (fb) { fb.style.color = "#d91e18"; fb.textContent = "❌ Era: " + at.o.slice(at.c, at.c + 1).shift(); }
+    setTimeout(function() { window.futQi++; renderQuizFut(); }, 900);
+  }
+
+  window.addEventListener("load", function() {
+    if (!document.getElementById("cssDarkFut")) {
+      var st = document.createElement("style"); st.id = "cssDarkFut";
+      st.textContent = "body.fut-dark,body.fut-dark main{background:#121417!important;color:#e4e6eb!important}body.fut-dark article,body.fut-dark #boxPrincipalFutNews>div,body.fut-dark #gradeVideosFutNews>div,body.fut-dark #modalFutNews>div{background:#1e2126!important;color:#e4e6eb!important;border-color:#32363f!important}body.fut-dark h1,body.fut-dark h2,body.fut-dark h3,body.fut-dark td,body.fut-dark strong{color:#f0f2f5!important}body.fut-dark p,body.fut-dark span{color:#b0b3b8!important}body.fut-dark .opcao-quiz-fut{background:#2a2e35!important;color:#fff!important}";
+      document.head.appendChild(st);
+    }
+    var tp = document.querySelector("header, nav");
+    if (tp && !document.getElementById("btnDarkModeFut")) {
+      var bt = document.createElement("button"); bt.id = "btnDarkModeFut"; bt.type = "button";
+      var sv = localStorage.getItem("futNewsDark") === "1"; if (sv) document.body.classList.add("fut-dark");
+      bt.textContent = sv ? "☀️ Claro" : "🌙 Escuro";
+      bt.style.cssText = "margin-left:10px;background:#064e2b;color:#fff;border:1px solid #fff;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:bold;cursor:pointer;";
+      bt.onclick = toggleDarkFut; (tp.querySelector("nav, div") || tp).appendChild(bt);
+    }
+    var t = 0, tm = setInterval(function() {
+      if (++t > 30) { clearInterval(tm); return; }
+      var bp = document.getElementById("boxPrincipalFutNews"), vb = document.getElementById("videosFutNews");
+      if (!bp || !vb) return; clearInterval(tm);
+      if (!document.getElementById("secaoMercadoFutNews")) {
+        var sm = document.createElement("div"); sm.id = "secaoMercadoFutNews"; sm.style.cssText = "margin-top:32px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:18px;";
+        sm.innerHTML = "<h2 style='font-size:22px;margin:0 0 10px;color:#087b43;'>🔄 Central do Mercado da Bola</h2><div id='listaMercadoFutNews'>Carregando...</div>";
+        bp.insertBefore(sm, vb);
+        var sc = document.createElement("script"); sc.src = "https://api." + "rss2json" + ".com/v1/api.json?callback=renderMercFut&rss_url=https://ge." + "globo" + ".com/rss/ge/futebol/mercado-da-bola/"; document.body.appendChild(sc);
+      }
+      if (!document.getElementById("secaoQuizFutNews")) {
+        var sq = document.createElement("div"); sq.id = "secaoQuizFutNews"; sq.style.cssText = "margin-top:32px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:18px;";
+        sq.innerHTML = "<h2 style='font-size:22px;margin:0 0 12px;color:#087b43;'>🧠 Desafio do Futebol</h2><div id='conteudoQuizFutNews'></div>";
+        bp.appendChild(sq); renderQuizFut();
+      }
+    }, 300);
+  });
+</script>
 </body></html>
