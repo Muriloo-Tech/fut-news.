@@ -1249,18 +1249,18 @@ document.addEventListener('click', event => {
 </script>
 <script>
   window.futClubes2027 = new Array(
-    { n: "Athletico-PR", id: "542" }, { n: "Atlético-MG", id: "1977" }, { n: "Bahia", id: "1955" }, { n: "Botafogo", id: "1958" },
-    { n: "Chapecoense", id: "21845" }, { n: "Corinthians", id: "1957" }, { n: "Coritiba", id: "1982" }, { n: "Cruzeiro", id: "1954" },
-    { n: "Flamengo", id: "5981" }, { n: "Fluminense", id: "1961" }, { n: "Grêmio", id: "5926" }, { n: "Internacional", id: "1966" },
-    { n: "Mirassol", id: "21982" }, { n: "Palmeiras", id: "1963" }, { n: "Red Bull Bragantino", id: "1999" }, { n: "Remo", id: "2012" },
-    { n: "Santos", id: "1968" }, { n: "São Paulo", id: "1981" }, { n: "Vasco", id: "1974" }, { n: "Vitória", id: "1962" }
+    { n: "Athletico-PR", id: "3458" }, { n: "Atlético-MG", id: "7632" }, { n: "Bahia", id: "9967" }, { n: "Botafogo", id: "6086" },
+    { n: "Chapecoense", id: "9318" }, { n: "Corinthians", id: "874" }, { n: "Coritiba", id: "3456" }, { n: "Cruzeiro", id: "2022" },
+    { n: "Flamengo", id: "819" }, { n: "Fluminense", id: "3445" }, { n: "Grêmio", id: "6273" }, { n: "Internacional", id: "1936" },
+    { n: "Mirassol", id: "9169" }, { n: "Palmeiras", id: "2029" }, { n: "Red Bull Bragantino", id: "6079" }, { n: "Remo", id: "4936" },
+    { n: "Santos", id: "2674" }, { n: "São Paulo", id: "2026" }, { n: "Vasco", id: "3454" }, { n: "Vitória", id: "3457" }
   );
 
   window.futMateriasCopaFem = new Array(
-    { t: "📅 Calendário Copa Feminina 2027", r: "24/06 a 25/07/2027", p: "A Copa do Mundo Feminina 2027 acontece de 24 de junho a 25 de julho no Brasil (1ª edição na América do Sul), com fase de grupos nas duas primeiras semanas seguida de oitavas, quartas, semifinais e final em 25/07." },
-    { t: "🏟️ Maracanã na Abertura e Final", r: "Rio de Janeiro", p: "O Maracanã sedia a abertura e a final em 25/07/2027, tornando-se o único estádio do mundo a receber finais de Copa masculina (1950 e 2014), olímpica (2016) e Copa Feminina (2027)." },
-    { t: "📍 8 Cidades-Sede e Estádios", r: "Salvador, Rio, SP, Brasília, BH, Fortaleza, Recife e POA", p: "Jogos em 8 capitais: Salvador (Fonte Nova), Rio (Maracanã), São Paulo (Neo Química Arena), Brasília (Mané Garrincha), BH (Mineirão), Fortaleza (Castelão), Recife (Arena de Pernambuco) e Porto Alegre (Beira-Rio)." },
-    { t: "⚽ Formato com 32 Seleções", r: "8 grupos de 4 seleções", p: "Reúne 32 seleções em 8 grupos (A a H) com 4 equipes cada (64 partidas). As duas melhores de cada chave avançam às oitavas em jogo único." }
+    { t: "📅 Calendário Copa Feminina 2027", r: "24/06 a 25/07/2027", p: "A 10ª Copa do Mundo Feminina da FIFA acontece de 24/06 a 25/07/2027 no Brasil (1ª na América do Sul). Fase de grupos nas duas primeiras semanas, seguida de oitavas, quartas, semifinais, 3º lugar (24/07) e final (25/07). O Brasil lidera o Grupo A como sede." },
+    { t: "🏟️ Maracanã na Abertura e Final", r: "Rio de Janeiro", p: "O Maracanã (RJ) recebe a abertura com estreia do Brasil e a final em 25/07/2027, tornando-se o único estádio do mundo a sediar finais de Copa masculina (1950 e 2014), olímpica (2016) e Copa Feminina (2027)." },
+    { t: "📍 8 Cidades-Sede e Estádios", r: "Salvador, Rio, SP, Brasília, BH, Fortaleza, Recife e POA", p: "Jogos em 8 capitais padrão FIFA: Salvador (Arena Fonte Nova), Rio (Maracanã), São Paulo (Neo Química Arena), Brasília (Mané Garrincha), BH (Mineirão), Fortaleza (Castelão), Recife (Arena de Pernambuco) e Porto Alegre (Beira-Rio)." },
+    { t: "⚽ Formato com 32 Seleções", r: "8 grupos de 4 seleções", p: "São 32 seleções em 8 grupos (A a H) com 4 equipes cada (64 jogos). Avançam as 2 melhores de cada chave às oitavas em jogos únicos eliminatórios até a final." }
   );
 
   function abrirMateriaCopaFemFut(i) {
@@ -1268,7 +1268,7 @@ document.addEventListener('click', event => {
     var md = document.getElementById("modalFutNews");
     if (!md) { md = document.createElement("div"); md.id = "modalFutNews"; md.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;"; md.onclick = function(e) { if (e.target === md) md.style.display = "none"; }; document.body.appendChild(md); }
     var dk = document.body.classList.contains("fut-dark");
-    md.innerHTML = "<div style='background:" + (dk ? "#1e2126" : "#fff") + ";color:" + (dk ? "#f0f2f5" : "#111") + ";max-width:560px;width:100%;border-radius:12px;padding:20px;font-family:Arial,sans-serif;'><button type='button' id='btnFecharModalCopaFem' style='float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;'>Fechar</button><h2 style='margin:0 0 10px;font-size:19px;clear:both;'>" + m.t + "</h2><p style='font-size:15px;line-height:1.5;margin:0;'>" + m.p + "</p></div>";
+    md.innerHTML = "<div style='background:" + (dk ? "#1e2126" : "#fff") + ";color:" + (dk ? "#f0f2f5" : "#111") + ";max-width:560px;width:100%;border-radius:12px;padding:20px;font-family:Arial,sans-serif;'><button type='button' id='btnFecharModalCopaFem' style='float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;'>Fechar</button><h2 style='margin:0 0 10px;font-size:19px;clear:both;'>" + m.t + "</h2><p style='font-size:15px;line-height:1.6;margin:0;'>" + m.p + "</p></div>";
     md.style.display = "flex";
   }
 
@@ -1297,13 +1297,13 @@ document.addEventListener('click', event => {
     barra.appendChild(btn27); barra.appendChild(btnFem);
 
     var p27 = document.createElement("div"); p27.id = "painelClubes2027"; p27.style.display = "none";
-    var g27 = document.createElement("div"); g27.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;";
+    var g27 = document.createElement("div"); g27.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;";
     var svgEscudo = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='#087b43'><path d='M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z'/></svg>");
     for (var i = 0; i < window.futClubes2027.length; i++) {
       var cl = window.futClubes2027.slice(i, i + 1).shift();
       var bt = document.createElement("button"); bt.type = "button"; bt.className = "tag-clube-2027"; bt.setAttribute("data-clube", cl.n);
-      bt.style.cssText = "display:flex;align-items:center;gap:8px;background:#f8faf9;color:#111;border:1px solid #dce5e0;border-radius:8px;padding:9px 10px;font-weight:bold;font-size:13px;cursor:pointer;";
-      var img = document.createElement("img"); img.src = "https://api." + "sofascore" + ".app/api/v1/team/" + cl.id + "/image"; img.style.cssText = "width:22px;height:22px;object-fit:contain;";
+      bt.style.cssText = "display:flex;align-items:center;gap:8px;text-align:left;background:#f8faf9;color:#111;border:1px solid #dce5e0;border-radius:8px;padding:9px 10px;font-weight:bold;font-size:13px;cursor:pointer;";
+      var img = document.createElement("img"); img.src = "https://a.espncdn.com/i/teamlogos/soccer/500/" + cl.id + ".png"; img.style.cssText = "width:24px;height:24px;object-fit:contain;flex-shrink:0;";
       img.onerror = function() { this.onerror = null; this.src = svgEscudo; };
       var sp = document.createElement("span"); sp.textContent = cl.n;
       bt.appendChild(img); bt.appendChild(sp); g27.appendChild(bt);
@@ -1318,7 +1318,7 @@ document.addEventListener('click', event => {
       bx.style.cssText = "cursor:pointer;background:#f4f7f5;padding:12px;border-radius:10px;border:1px solid #d5e2db;";
       var stg = document.createElement("strong"); stg.textContent = mf.t; stg.style.cssText = "display:block;margin-bottom:4px;";
       var spD = document.createElement("span"); spD.textContent = mf.r; spD.style.cssText = "display:block;font-size:13px;margin-bottom:6px;";
-      var spL = document.createElement("span"); spL.textContent = "Ler mais →"; spL.style.cssText = "color:#087b43;font-weight:bold;font-size:12px;";
+      var spL = document.createElement("span"); spL.textContent = "Ler matéria completa →"; spL.style.cssText = "color:#087b43;font-weight:bold;font-size:12px;";
       bx.appendChild(stg); bx.appendChild(spD); bx.appendChild(spL); gFem.appendChild(bx);
     }
     var btnBF = document.createElement("button"); btnBF.type = "button"; btnBF.id = "btnNoticiaSelecaoFem"; btnBF.textContent = "Notícias da Seleção Feminina";
