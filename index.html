@@ -1161,4 +1161,90 @@ document.addEventListener('click', event => {
     setInterval(obterPerfilFut, 2000);
   });
 </script>
+  <script>
+  window.futSlugsClubes = new Array(
+    "",
+    "ba/futebol/times/bahia",
+    "ba/futebol/times/vitoria",
+    "futebol/times/flamengo",
+    "futebol/times/palmeiras",
+    "futebol/times/corinthians",
+    "futebol/times/sao-paulo",
+    "futebol/times/cruzeiro",
+    "futebol/times/botafogo",
+    "sp/santos-e-regiao/futebol/times/santos",
+    "rs/futebol/times/gremio",
+    "rs/futebol/times/internacional",
+    "futebol/times/atletico-mg",
+    "futebol/times/vasco",
+    "futebol/times/fluminense"
+  );
+  window.futClubeCarregado = -1;
+  window.futVipCacheItens = new Array();
+
+  function mesclarRecomendadasFut() {
+    if (!window.futNewsLista || typeof window.renderizarFutNews !== "function") return;
+    var p = typeof obterPerfilFut === "function" ? obterPerfilFut() : null;
+    var antigas = new Array();
+    var linksExistentes = "";
+    for (var i = 0; i < window.futNewsLista.length; i++) {
+      var item = window.futNewsLista.slice(i, i + 1).shift();
+      if (item && !item._recomendadaClube) {
+        antigas.push(item);
+        linksExistentes += "|" + (item.link || "");
+      }
+    }
+    var novas = new Array();
+    if (p && p.idx > 0 && window.futClubesPerfil && window.futVipCacheItens.length > 0) {
+      var cl = window.futClubesPerfil.slice(p.idx, p.idx + 1).shift();
+      for (var j = 0; j < window.futVipCacheItens.length && novas.length < 3; j++) {
+        var it = window.futVipCacheItens.slice(j, j + 1).shift();
+        if (!it || !it.title) continue;
+        if (it.link && linksExistentes.indexOf("|" + it.link) !== -1) continue;
+        it._recomendadaClube = true;
+        if (cl && it.title.toLowerCase().indexOf(cl.n.toLowerCase()) === -1) {
+          it.title = "(" + cl.n + ") " + it.title;
+        }
+        novas.push(it);
+      }
+    }
+    window.futNewsLista = novas.concat(antigas);
+    window.renderizarFutNews();
+    if (typeof filtrarFut === "function") filtrarFut(false);
+  }
+
+  function renderNoticiasMeuClubeFut(d) {
+    if (!d || !d.items) return;
+    window.futVipCacheItens = d.items;
+    mesclarRecomendadasFut();
+  }
+
+  function checarClubeRecomendadoFut() {
+    if (typeof obterPerfilFut !== "function") return;
+    if (!window.futNewsLista || window.futNewsLista.length === 0) return;
+    var p = obterPerfilFut();
+    if (p.idx === window.futClubeCarregado) return;
+    window.futClubeCarregado = p.idx;
+    window.futVipCacheItens = new Array();
+
+    if (p.idx <= 0) {
+      mesclarRecomendadasFut();
+      return;
+    }
+
+    var slug = window.futSlugsClubes.slice(p.idx, p.idx + 1).shift();
+    if (!slug) return;
+    var ant = document.getElementById("scriptFeedClubePerfil");
+    if (ant && ant.parentNode) ant.parentNode.removeChild(ant);
+    var sc = document.createElement("script");
+    sc.id = "scriptFeedClubePerfil";
+    sc.src = "https://api." + "rss2json" + ".com/v1/api.json?callback=renderNoticiasMeuClubeFut&rss_url=https://ge." + "globo" + ".com/" + slug + "/rss/feed.xml";
+    document.body.appendChild(sc);
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(checarClubeRecomendadoFut, 1000);
+    setInterval(checarClubeRecomendadoFut, 1500);
+  });
+</script>
 </body></html>
