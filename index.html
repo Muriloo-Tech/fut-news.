@@ -1247,66 +1247,83 @@ document.addEventListener('click', event => {
     setInterval(checarClubeRecomendadoFut, 1500);
   });
 </script>
-  <script>
+<script>
   window.futClubes2027 = new Array(
-    "Athletico-PR", "Atlético-MG", "Bahia", "Botafogo", "Chapecoense",
-    "Corinthians", "Coritiba", "Cruzeiro", "Flamengo", "Fluminense",
-    "Grêmio", "Internacional", "Mirassol", "Palmeiras", "Red Bull Bragantino",
-    "Remo", "Santos", "São Paulo", "Vasco", "Vitória"
+    { n: "Athletico-PR", id: "542" }, { n: "Atlético-MG", id: "1977" }, { n: "Bahia", id: "1955" }, { n: "Botafogo", id: "1958" },
+    { n: "Chapecoense", id: "21845" }, { n: "Corinthians", id: "1957" }, { n: "Coritiba", id: "1982" }, { n: "Cruzeiro", id: "1954" },
+    { n: "Flamengo", id: "5981" }, { n: "Fluminense", id: "1961" }, { n: "Grêmio", id: "5926" }, { n: "Internacional", id: "1966" },
+    { n: "Mirassol", id: "21982" }, { n: "Palmeiras", id: "1963" }, { n: "Red Bull Bragantino", id: "1999" }, { n: "Remo", id: "2012" },
+    { n: "Santos", id: "1968" }, { n: "São Paulo", id: "1981" }, { n: "Vasco", id: "1974" }, { n: "Vitória", id: "1962" }
   );
+
+  window.futMateriasCopaFem = new Array(
+    { t: "📅 Calendário Copa Feminina 2027", r: "24/06 a 25/07/2027", p: "A Copa do Mundo Feminina 2027 acontece de 24 de junho a 25 de julho no Brasil (1ª edição na América do Sul), com fase de grupos nas duas primeiras semanas seguida de oitavas, quartas, semifinais e final em 25/07." },
+    { t: "🏟️ Maracanã na Abertura e Final", r: "Rio de Janeiro", p: "O Maracanã sedia a abertura e a final em 25/07/2027, tornando-se o único estádio do mundo a receber finais de Copa masculina (1950 e 2014), olímpica (2016) e Copa Feminina (2027)." },
+    { t: "📍 8 Cidades-Sede e Estádios", r: "Salvador, Rio, SP, Brasília, BH, Fortaleza, Recife e POA", p: "Jogos em 8 capitais: Salvador (Fonte Nova), Rio (Maracanã), São Paulo (Neo Química Arena), Brasília (Mané Garrincha), BH (Mineirão), Fortaleza (Castelão), Recife (Arena de Pernambuco) e Porto Alegre (Beira-Rio)." },
+    { t: "⚽ Formato com 32 Seleções", r: "8 grupos de 4 seleções", p: "Reúne 32 seleções em 8 grupos (A a H) com 4 equipes cada (64 partidas). As duas melhores de cada chave avançam às oitavas em jogo único." }
+  );
+
+  function abrirMateriaCopaFemFut(i) {
+    var m = window.futMateriasCopaFem.slice(i, i + 1).shift(); if (!m) return;
+    var md = document.getElementById("modalFutNews");
+    if (!md) { md = document.createElement("div"); md.id = "modalFutNews"; md.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;"; md.onclick = function(e) { if (e.target === md) md.style.display = "none"; }; document.body.appendChild(md); }
+    var dk = document.body.classList.contains("fut-dark");
+    md.innerHTML = "<div style='background:" + (dk ? "#1e2126" : "#fff") + ";color:" + (dk ? "#f0f2f5" : "#111") + ";max-width:560px;width:100%;border-radius:12px;padding:20px;font-family:Arial,sans-serif;'><button type='button' id='btnFecharModalCopaFem' style='float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:bold;'>Fechar</button><h2 style='margin:0 0 10px;font-size:19px;clear:both;'>" + m.t + "</h2><p style='font-size:15px;line-height:1.5;margin:0;'>" + m.p + "</p></div>";
+    md.style.display = "flex";
+  }
 
   document.addEventListener("click", function(e) {
     if (!e.target || !e.target.closest) return;
     var tag = e.target.closest(".tag-clube-2027");
-    if (tag) {
-      e.stopImmediatePropagation(); e.preventDefault();
-      var inp = document.getElementById("campoBuscaLimpoFutNews");
-      if (inp && typeof filtrarFut === "function") { inp.value = tag.getAttribute("data-clube"); filtrarFut(true); }
-      return;
-    }
-    if (e.target.closest("#btnNoticiaSelecaoFem")) {
-      e.stopImmediatePropagation(); e.preventDefault();
-      var inpF = document.getElementById("campoBuscaLimpoFutNews");
-      if (inpF && typeof filtrarFut === "function") { inpF.value = "Feminina"; filtrarFut(true); }
-    }
+    if (tag) { e.stopImmediatePropagation(); e.preventDefault(); var inp = document.getElementById("campoBuscaLimpoFutNews"); if (inp && typeof filtrarFut === "function") { inp.value = tag.getAttribute("data-clube"); filtrarFut(true); } return; }
+    var boxF = e.target.closest(".box-copa-2027");
+    if (boxF) { e.stopImmediatePropagation(); e.preventDefault(); var idx = parseInt(boxF.getAttribute("data-fidx"), 10); if (!isNaN(idx)) abrirMateriaCopaFemFut(idx); return; }
+    if (e.target.closest("#btnFecharModalCopaFem")) { e.stopImmediatePropagation(); e.preventDefault(); var md = document.getElementById("modalFutNews"); if (md) md.style.display = "none"; return; }
+    if (e.target.closest("#btnNoticiaSelecaoFem")) { e.stopImmediatePropagation(); e.preventDefault(); var inpF = document.getElementById("campoBuscaLimpoFutNews"); if (inpF && typeof filtrarFut === "function") { inpF.value = "Feminina"; filtrarFut(true); } }
   }, true);
 
   function iniciarTemporada2027Fut() {
     var barra = document.getElementById("abasDadosFutNews");
     if (!barra || document.getElementById("tabBtn2027")) return;
-
     var st = document.createElement("style");
     st.textContent = "body.fut-dark .tag-clube-2027,body.fut-dark .box-copa-2027{background:#2a2e35!important;color:#f0f2f5!important;border-color:#3e434d!important}body.fut-dark #tabBtn2027,body.fut-dark #tabBtnCopaFem{background:#2a2e35!important;color:#f0f2f5!important}";
     document.head.appendChild(st);
 
     var card = barra.parentNode, h2 = card.querySelector("h2"), tb = card.querySelector("table"), pTab = document.getElementById("painelTabelaSerieA");
-
     var btn27 = document.createElement("button"); btn27.id = "tabBtn2027"; btn27.type = "button"; btn27.textContent = "🇧🇷 Série A 2027";
     btn27.style.cssText = "background:#f0f2f1;color:#111;border:none;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer;";
-
     var btnFem = document.createElement("button"); btnFem.id = "tabBtnCopaFem"; btnFem.type = "button"; btnFem.textContent = "🏆 Copa Feminina 2027";
     btnFem.style.cssText = "background:#f0f2f1;color:#111;border:none;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer;";
-
     barra.appendChild(btn27); barra.appendChild(btnFem);
 
     var p27 = document.createElement("div"); p27.id = "painelClubes2027"; p27.style.display = "none";
-    var g27 = "<p style='margin:0 0 12px;font-size:14px;'>Os 20 clubes da Série A 2027 (toque em um clube para filtrar notícias):</p><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;'>";
+    var g27 = document.createElement("div"); g27.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;";
+    var svgEscudo = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='#087b43'><path d='M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z'/></svg>");
     for (var i = 0; i < window.futClubes2027.length; i++) {
-      var c = window.futClubes2027.slice(i, i + 1).shift();
-      g27 += "<button type='button' class='tag-clube-2027' data-clube='" + c + "' style='text-align:left;background:#f4f7f5;color:#111;border:1px solid #d5e2db;border-radius:8px;padding:9px 11px;font-weight:bold;font-size:13px;cursor:pointer;'>⚽ " + c + "</button>";
+      var cl = window.futClubes2027.slice(i, i + 1).shift();
+      var bt = document.createElement("button"); bt.type = "button"; bt.className = "tag-clube-2027"; bt.setAttribute("data-clube", cl.n);
+      bt.style.cssText = "display:flex;align-items:center;gap:8px;background:#f8faf9;color:#111;border:1px solid #dce5e0;border-radius:8px;padding:9px 10px;font-weight:bold;font-size:13px;cursor:pointer;";
+      var img = document.createElement("img"); img.src = "https://api." + "sofascore" + ".app/api/v1/team/" + cl.id + "/image"; img.style.cssText = "width:22px;height:22px;object-fit:contain;";
+      img.onerror = function() { this.onerror = null; this.src = svgEscudo; };
+      var sp = document.createElement("span"); sp.textContent = cl.n;
+      bt.appendChild(img); bt.appendChild(sp); g27.appendChild(bt);
     }
-    p27.innerHTML = g27 + "</div><p style='margin:10px 0 0;font-size:12px;color:#087b43;font-weight:bold;'>Acesso da Série B: Athletico-PR, Chapecoense, Coritiba e Remo.</p>";
+    p27.appendChild(g27);
 
-    var pFem = document.createElement("div"); pFem.id = "painelCopaFem2027"; pFem.style.cssText = "display:none;line-height:1.6;font-size:14px;";
-    pFem.innerHTML = "<h3 style='margin:0 0 8px;color:#087b43;font-size:18px;'>🇧🇷 Copa do Mundo Feminina da FIFA 2027 no Brasil</h3>" +
-      "<p style='margin:0 0 10px;'>Primeira edição na América do Sul, reunindo <strong>32 seleções</strong> em solo brasileiro.</p>" +
-      "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:12px;'>" +
-      "<div class='box-copa-2027' style='background:#f4f7f5;padding:10px;border-radius:8px;border:1px solid #e0e8e3;'><strong>📅 Datas:</strong> 24/06 a 25/07/2027</div>" +
-      "<div class='box-copa-2027' style='background:#f4f7f5;padding:10px;border-radius:8px;border:1px solid #e0e8e3;'><strong>🏟️ Abertura e Final:</strong> Maracanã (Rio de Janeiro)</div>" +
-      "<div class='box-copa-2027' style='background:#f4f7f5;padding:10px;border-radius:8px;border:1px solid #e0e8e3;'><strong>📍 8 Sedes:</strong> Salvador (Fonte Nova), Rio, SP, Brasília, BH, Fortaleza, Recife e Porto Alegre</div>" +
-      "<div class='box-copa-2027' style='background:#f4f7f5;padding:10px;border-radius:8px;border:1px solid #e0e8e3;'><strong>⚽ Formato:</strong> 8 grupos de 4 seleções (avançam as 2 melhores)</div></div>" +
-      "<button type='button' id='btnNoticiaSelecaoFem' style='background:#087b43;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:13px;cursor:pointer;'>Buscar notícias da Seleção Feminina</button>";
-
+    var pFem = document.createElement("div"); pFem.id = "painelCopaFem2027"; pFem.style.cssText = "display:none;font-size:14px;";
+    var gFem = document.createElement("div"); gFem.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;";
+    for (var f = 0; f < window.futMateriasCopaFem.length; f++) {
+      var mf = window.futMateriasCopaFem.slice(f, f + 1).shift();
+      var bx = document.createElement("div"); bx.className = "box-copa-2027"; bx.setAttribute("data-fidx", String(f));
+      bx.style.cssText = "cursor:pointer;background:#f4f7f5;padding:12px;border-radius:10px;border:1px solid #d5e2db;";
+      var stg = document.createElement("strong"); stg.textContent = mf.t; stg.style.cssText = "display:block;margin-bottom:4px;";
+      var spD = document.createElement("span"); spD.textContent = mf.r; spD.style.cssText = "display:block;font-size:13px;margin-bottom:6px;";
+      var spL = document.createElement("span"); spL.textContent = "Ler mais →"; spL.style.cssText = "color:#087b43;font-weight:bold;font-size:12px;";
+      bx.appendChild(stg); bx.appendChild(spD); bx.appendChild(spL); gFem.appendChild(bx);
+    }
+    var btnBF = document.createElement("button"); btnBF.type = "button"; btnBF.id = "btnNoticiaSelecaoFem"; btnBF.textContent = "Notícias da Seleção Feminina";
+    btnBF.style.cssText = "background:#087b43;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:13px;cursor:pointer;";
+    pFem.appendChild(gFem); pFem.appendChild(btnBF);
     card.appendChild(p27); card.appendChild(pFem);
 
     function abrirAba27(btnAtivo, alvo) {
