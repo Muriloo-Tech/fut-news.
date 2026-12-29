@@ -1073,4 +1073,92 @@ document.addEventListener('click', event => {
     }, 300);
   });
 </script>
+  <script>
+  window.futClubesPerfil = new Array(
+    { n: "Neutro", e: "⚽", c: "#087b43" }, { n: "Bahia", e: "🔵🔴", c: "#0055a5" },
+    { n: "Vitória", e: "🔴⚫", c: "#d91e18" }, { n: "Flamengo", e: "🔴⚫", c: "#c8102e" },
+    { n: "Palmeiras", e: "🟢⚪", c: "#006437" }, { n: "Corinthians", e: "⚫⚪", c: "#111111" },
+    { n: "São Paulo", e: "🔴⚪⚫", c: "#c8102e" }, { n: "Cruzeiro", e: "🔵⚪", c: "#003399" },
+    { n: "Botafogo", e: "⚫⚪", c: "#111111" }, { n: "Santos", e: "⚪⚫", c: "#222222" },
+    { n: "Grêmio", e: "🔵⚫⚪", c: "#0d80bf" }, { n: "Internacional", e: "🔴⚪", c: "#d91e18" },
+    { n: "Atlético-MG", e: "⚫⚪", c: "#111111" }, { n: "Vasco", e: "⚫⚪", c: "#111111" },
+    { n: "Fluminense", e: "🟢⚪🔴", c: "#870a28" }
+  );
+
+  function obterPerfilFut() {
+    var rec = parseInt(localStorage.getItem("futRecordeQuiz") || "0", 10);
+    if (isNaN(rec)) rec = 0;
+    if (window.futQp && window.futQp > rec) { rec = window.futQp; localStorage.setItem("futRecordeQuiz", String(rec)); }
+    var idx = parseInt(localStorage.getItem("futPerfilClube") || "0", 10);
+    if (isNaN(idx) || idx < 0 || idx >= window.futClubesPerfil.length) idx = 0;
+    return { nome: localStorage.getItem("futPerfilNome") || "", idx: idx, rec: rec };
+  }
+
+  function atualizarBotaoPerfilFut() {
+    var btn = document.getElementById("btnPerfilTorcedorFut"); if (!btn) return;
+    var p = obterPerfilFut(), cl = window.futClubesPerfil.slice(p.idx, p.idx + 1).shift();
+    if (p.nome && p.idx > 0) { btn.textContent = cl.e + " " + p.nome + " (" + cl.n + ")"; btn.style.background = cl.c; }
+    else if (p.nome) { btn.textContent = "⚽ " + p.nome; btn.style.background = "#087b43"; }
+    else if (p.idx > 0) { btn.textContent = cl.e + " " + cl.n; btn.style.background = cl.c; }
+    else { btn.textContent = "👤 Meu Perfil"; btn.style.background = "#064e2b"; }
+  }
+
+  function abrirModalPerfilFut() {
+    var p = obterPerfilFut(), md = document.getElementById("modalPerfilFutNews");
+    if (!md) {
+      md = document.createElement("div"); md.id = "modalPerfilFutNews";
+      md.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      md.onclick = function(e) { if (e.target === md) md.style.display = "none"; };
+      document.body.appendChild(md);
+    }
+    md.innerHTML = "";
+    var dk = document.body.classList.contains("fut-dark");
+    var cx = document.createElement("div");
+    cx.style.cssText = "background:" + (dk ? "#1e2126" : "#fff") + ";color:" + (dk ? "#f0f2f5" : "#111") + ";max-width:380px;width:100%;border-radius:14px;padding:20px;font-family:Arial,sans-serif;";
+    var bx = document.createElement("button"); bx.type = "button"; bx.id = "btnFecharPerfilFut"; bx.textContent = "✕";
+    bx.style.cssText = "float:right;background:#087b43;color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-weight:bold;";
+    var h2 = document.createElement("h2"); h2.textContent = "🪪 Carteirinha do Torcedor"; h2.style.cssText = "margin:0 0 10px;font-size:19px;color:#087b43;";
+    var rc = document.createElement("div"); rc.textContent = "🏆 Recorde no Quiz: " + p.rec + " / 5 acertos";
+    rc.style.cssText = "background:" + (dk ? "#262a31" : "#f4f7f5") + ";padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:bold;color:#087b43;";
+    var inp = document.createElement("input"); inp.id = "inpApelidoFut"; inp.type = "search"; inp.maxLength = 18; inp.value = p.nome; inp.placeholder = "Digite seu apelido...";
+    inp.style.cssText = "width:100%;box-sizing:border-box;padding:10px;background:" + (dk ? "#2a2e35" : "#fff") + ";color:" + (dk ? "#f0f2f5" : "#111") + ";border:1px solid #888;border-radius:8px;margin-bottom:10px;font-size:14px;";
+    inp.addEventListener("keydown", function(e) { if (e && e.key === "Enter") { e.preventDefault(); salvarPerfilFut(); } });
+    var sel = document.createElement("select"); sel.id = "selClubeFut";
+    sel.style.cssText = "width:100%;padding:10px;background:" + (dk ? "#2a2e35" : "#fff") + ";color:" + (dk ? "#f0f2f5" : "#111") + ";border:1px solid #888;border-radius:8px;margin-bottom:14px;font-size:14px;";
+    for (var i = 0; i < window.futClubesPerfil.length; i++) {
+      var c = window.futClubesPerfil.slice(i, i + 1).shift(), op = document.createElement("option");
+      op.value = String(i); op.textContent = c.e + " " + c.n; if (i === p.idx) op.selected = true; sel.appendChild(op);
+    }
+    var bs = document.createElement("button"); bs.type = "button"; bs.id = "btnSalvarPerfilFut"; bs.textContent = "Salvar Perfil";
+    bs.style.cssText = "width:100%;background:#087b43;color:#fff;border:none;border-radius:8px;padding:11px;font-weight:bold;font-size:15px;cursor:pointer;";
+    cx.appendChild(bx); cx.appendChild(h2); cx.appendChild(rc); cx.appendChild(inp); cx.appendChild(sel); cx.appendChild(bs);
+    md.appendChild(cx); md.style.display = "flex"; inp.focus();
+  }
+
+  function salvarPerfilFut() {
+    var inp = document.getElementById("inpApelidoFut"), sel = document.getElementById("selClubeFut");
+    localStorage.setItem("futPerfilNome", inp ? (inp.value || "").trim() : "");
+    localStorage.setItem("futPerfilClube", sel ? (sel.value || "0") : "0");
+    atualizarBotaoPerfilFut();
+    var md = document.getElementById("modalPerfilFutNews"); if (md) md.style.display = "none";
+  }
+
+  document.addEventListener("click", function(e) {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest("#btnPerfilTorcedorFut")) { e.stopImmediatePropagation(); e.preventDefault(); abrirModalPerfilFut(); return; }
+    if (e.target.closest("#btnSalvarPerfilFut")) { e.stopImmediatePropagation(); e.preventDefault(); salvarPerfilFut(); return; }
+    if (e.target.closest("#btnFecharPerfilFut")) { e.stopImmediatePropagation(); e.preventDefault(); var m = document.getElementById("modalPerfilFutNews"); if (m) m.style.display = "none"; }
+  }, true);
+
+  window.addEventListener("load", function() {
+    var tp = document.querySelector("header, nav");
+    if (tp && !document.getElementById("btnPerfilTorcedorFut")) {
+      var bt = document.createElement("button"); bt.id = "btnPerfilTorcedorFut"; bt.type = "button";
+      bt.style.cssText = "margin-left:8px;background:#064e2b;color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap;";
+      (tp.querySelector("nav, div") || tp).appendChild(bt);
+      atualizarBotaoPerfilFut();
+    }
+    setInterval(obterPerfilFut, 2000);
+  });
+</script>
 </body></html>
