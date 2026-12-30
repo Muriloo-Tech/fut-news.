@@ -1351,4 +1351,156 @@ document.addEventListener('click', event => {
     }, 300);
   });
 </script>
+
+  <script>
+  window.futVideosAtualizados = new Array(
+    { q: "gols+melhores+momentos+brasileirao", tit: "Gols e Melhores Momentos do Brasileirão", canal: "YouTube Esportes", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600&q=80" },
+    { q: "mercado+da+bola+contratacoes+futebol+brasileiro", tit: "Giro do Mercado da Bola e Contratações", canal: "Central de Transferências", img: "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?w=600&q=80" },
+    { q: "copa+do+mundo+feminina+2027+brasil", tit: "Especial Copa Feminina 2027 no Brasil", canal: "Seleção Brasileira", img: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600&q=80" }
+  );
+
+  function acharBoxMercadoFut() {
+    var box = document.getElementById("listaMercadoBolaFut");
+    if (box) return box;
+    var todos = document.querySelectorAll("div, p, ul, span");
+    for (var i = 0; i < todos.length; i++) {
+      var el = todos.item(i);
+      var txt = (el.textContent || "").trim().toLowerCase();
+      if (txt.length > 0 && txt.length < 80 && txt.indexOf("carregando") !== -1) {
+        var alvo = el.tagName === "SPAN" && el.parentNode ? el.parentNode : el;
+        return alvo.parentNode && alvo.parentNode.id !== "boxPrincipalFutNews" && alvo.parentNode.tagName !== "BODY" ? alvo.parentNode : alvo;
+      }
+    }
+    return null;
+  }
+
+  function renderListaMercadoDom(lista) {
+    var box = acharBoxMercadoFut();
+    if (!box) return;
+    box.innerHTML = "";
+    box.setAttribute("data-ok", "1");
+    var max = lista.length < 5 ? lista.length : 5;
+    for (var i = 0; i < max; i++) {
+      var it = lista.slice(i, i + 1).shift();
+      var linha = document.createElement("div");
+      linha.style.cssText = "padding:12px 0;border-bottom:1px solid rgba(128,128,128,0.22);display:flex;justify-content:space-between;align-items:center;gap:12px;";
+      var esq = document.createElement("div");
+      esq.style.cssText = "min-width:0;word-break:break-word;";
+      var tag = document.createElement("span");
+      tag.textContent = "MERCADO";
+      tag.style.cssText = "display:inline-block;background:#087b43;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;margin-bottom:4px;";
+      var tit = document.createElement("div");
+      tit.textContent = it.title;
+      tit.style.cssText = "font-weight:bold;font-size:15px;";
+      var dt = document.createElement("span");
+      dt.textContent = it.pubDate ? String(it.pubDate).split(" ").shift() : "Hoje";
+      dt.style.cssText = "font-size:12px;opacity:0.7;";
+      esq.appendChild(tag); esq.appendChild(tit); esq.appendChild(dt);
+
+      var btn = document.createElement("a");
+      btn.textContent = "Ler →";
+      btn.style.cssText = "background:#087b43;color:#fff;padding:7px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;white-space:nowrap;flex-shrink:0;";
+      if (typeof it._idxInterno === "number" && typeof window.abrirNoticiaInterna === "function") {
+        btn.href = "#";
+        btn.setAttribute("data-midx", String(it._idxInterno));
+        btn.onclick = function(e) { e.preventDefault(); window.abrirNoticiaInterna(parseInt(this.getAttribute("data-midx"), 10)); };
+      } else {
+        btn.href = it.link || "#"; btn.target = "_blank"; btn.rel = "noopener";
+      }
+      linha.appendChild(esq); linha.appendChild(btn);
+      box.appendChild(linha);
+    }
+  }
+
+  function preencherMercadoReservaFut() {
+    var box = acharBoxMercadoFut();
+    if (!box) return;
+    var aindaCarregando = (box.textContent || "").toLowerCase().indexOf("carregando") !== -1;
+    if (box.getAttribute("data-ok") === "1" && !aindaCarregando) return;
+    var itens = new Array();
+    if (window.futNewsLista && window.futNewsLista.length > 0) {
+      for (var i = 0; i < window.futNewsLista.length && itens.length < 5; i++) {
+        var n = window.futNewsLista.slice(i, i + 1).shift();
+        if (n && n.title) itens.push({ title: n.title, pubDate: n.pubDate, link: n.link, _idxInterno: i });
+      }
+    }
+    if (itens.length === 0) {
+      itens.push({ title: "Clubes da Série A aceleram busca por reforços para a temporada 2027", pubDate: "Hoje", link: "https://ge.globo.com/futebol/central-do-mercado/" });
+      itens.push({ title: "Janela de transferências movimenta bastidores de Bahia, Vitória, Flamengo e Palmeiras", pubDate: "Hoje", link: "https://ge.globo.com/futebol/central-do-mercado/" });
+      itens.push({ title: "Confira os principais rumores, empréstimos e renovações confirmadas no Brasil", pubDate: "Hoje", link: "https://ge.globo.com/futebol/central-do-mercado/" });
+    }
+    renderListaMercadoDom(itens);
+  }
+
+  window.renderMercadoFut = function(d) {
+    if (!d || !d.items || d.items.length === 0) { preencherMercadoReservaFut(); return; }
+    renderListaMercadoDom(d.items);
+  };
+
+  function corrigirVideosFutNews() {
+    if (document.getElementById("gradeVideosCorrigidaFut")) return;
+    var st = document.createElement("style");
+    st.textContent = "body.fut-dark .card-video-fut{background:#262a31!important;border-color:#3a3f4b!important;color:#f0f2f5!important}";
+    document.head.appendChild(st);
+
+    var ponto = null, iframes = document.querySelectorAll("iframe");
+    for (var k = 0; k < iframes.length; k++) {
+      var fr = iframes.item(k);
+      if (fr.src && (fr.src.indexOf("youtu") !== -1 || fr.src.indexOf("embed") !== -1)) {
+        var pai = fr.parentNode;
+        fr.style.display = "none";
+        if (pai && !pai.querySelector("h2, h3") && pai.id !== "boxPrincipalFutNews") {
+          var avo = pai.parentNode;
+          if (avo && !avo.querySelector("h2, h3") && avo.id !== "boxPrincipalFutNews" && avo.tagName !== "BODY") {
+            avo.style.display = "none";
+            if (!ponto) ponto = avo;
+          } else {
+            pai.style.display = "none";
+            if (!ponto) ponto = pai;
+          }
+        }
+      }
+    }
+
+    var grid = document.createElement("div");
+    grid.id = "gradeVideosCorrigidaFut";
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0 22px;width:100%;";
+
+    for (var v = 0; v < window.futVideosAtualizados.length; v++) {
+      var vd = window.futVideosAtualizados.slice(v, v + 1).shift();
+      var card = document.createElement("a");
+      card.className = "card-video-fut";
+      card.href = "https://www.youtube.com/results?search_query=" + vd.q;
+      card.target = "_blank"; card.rel = "noopener";
+      card.style.cssText = "display:block;text-decoration:none;color:#111;background:#f8faf9;border:1px solid #dce5e0;border-radius:10px;overflow:hidden;";
+
+      var thumb = document.createElement("div");
+      thumb.style.cssText = "position:relative;aspect-ratio:16/9;min-height:140px;background:linear-gradient(135deg,#087b43,#043b20);";
+      var img = document.createElement("img"); img.src = vd.img; img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;"; img.onerror = function() { this.style.display = "none"; };
+      var ov = document.createElement("div"); ov.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.32);";
+      var pl = document.createElement("span"); pl.textContent = "▶"; pl.style.cssText = "width:46px;height:46px;border-radius:50%;background:#ff0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;";
+      ov.appendChild(pl); thumb.appendChild(img); thumb.appendChild(ov);
+
+      var info = document.createElement("div"); info.style.cssText = "padding:10px 12px;";
+      var stg = document.createElement("strong"); stg.textContent = vd.tit; stg.style.cssText = "display:block;font-size:14px;margin-bottom:3px;";
+      var sp = document.createElement("span"); sp.textContent = vd.canal + " • Ver no YouTube"; sp.style.cssText = "font-size:12px;opacity:0.75;";
+      info.appendChild(stg); info.appendChild(sp);
+
+      card.appendChild(thumb); card.appendChild(info); grid.appendChild(card);
+    }
+
+    if (ponto && ponto.parentNode) { ponto.parentNode.insertBefore(grid, ponto); return; }
+    var hs = document.querySelectorAll("h2, h3");
+    for (var i = 0; i < hs.length; i++) {
+      var tx = (hs.item(i).textContent || "").toLowerCase();
+      if (tx.indexOf("vídeo") !== -1 || tx.indexOf("video") !== -1) { hs.item(i).parentNode.insertBefore(grid, hs.item(i).nextSibling); return; }
+    }
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(preencherMercadoReservaFut, 2200);
+    setTimeout(corrigirVideosFutNews, 500);
+    setTimeout(corrigirVideosFutNews, 1800);
+  });
+</script>
 </body></html>
