@@ -1503,105 +1503,85 @@ document.addEventListener('click', event => {
     setTimeout(corrigirVideosFutNews, 1800);
   });
 </script>
-  <script>
+<script>
+  window.carregarMaisNoticiasGe = function(d) {
+    if (!d || !d.items) return;
+    if (!window.futNewsLista) window.futNewsLista = new Array();
+    for (var i = 0; i < d.items.length; i++) {
+      var n = d.items.slice(i, i + 1).shift(), ex = false;
+      for (var j = 0; j < window.futNewsLista.length; j++) if (window.futNewsLista.slice(j, j + 1).shift().title === n.title) { ex = true; break; }
+      if (!ex) window.futNewsLista.push(n);
+    }
+    garantirDozeNoticiasFut();
+  };
+
   function garantirDozeNoticiasFut() {
     var inp = document.getElementById("campoBuscaLimpoFutNews");
     if (inp && inp.value && inp.value.trim() !== "") return;
-    var grade = document.getElementById("gradeNoticiasFutNews");
-    if (!grade || !window.futNewsLista || window.futNewsLista.length === 0) return;
-    var qtd = window.futNewsLista.length < 12 ? window.futNewsLista.length : 12;
-    if (grade.querySelectorAll("article").length >= qtd) return;
-    grade.innerHTML = "";
-    for (var i = 0; i < qtd; i++) {
-      var n = window.futNewsLista.slice(i, i + 1).shift(); if (!n) continue;
-      var art = document.createElement("article"); art.className = "card-noticia-fut";
-      art.style.cssText = "background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);display:flex;flex-direction:column;";
-      var imgUrl = (n.enclosure && n.enclosure.link) ? n.enclosure.link : (n.thumbnail || "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=600");
-      var im = document.createElement("img"); im.src = imgUrl; im.setAttribute("data-nidx", String(i));
-      im.style.cssText = "width:100%;height:170px;object-fit:cover;cursor:pointer;";
-      im.onerror = function() { this.style.display = "none"; };
-      im.onclick = function() { if (typeof window.abrirNoticiaInterna === "function") window.abrirNoticiaInterna(parseInt(this.getAttribute("data-nidx"), 10)); };
-      art.appendChild(im);
-
-      var corpo = document.createElement("div"); corpo.style.cssText = "padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;";
-      var topo = document.createElement("div");
+    var g = document.getElementById("gradeNoticiasFutNews");
+    if (!g || !window.futNewsLista || window.futNewsLista.length === 0) return;
+    var q = window.futNewsLista.length < 12 ? window.futNewsLista.length : 12;
+    if (g.querySelectorAll("article").length >= q) return;
+    g.innerHTML = "";
+    for (var i = 0; i < q; i++) {
+      var n = window.futNewsLista.slice(i, i + 1).shift();
+      var a = document.createElement("article"); a.className = "card-noticia-fut";
+      a.style.cssText = "background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);display:flex;flex-direction:column;";
+      var im = document.createElement("img"); im.src = (n.enclosure && n.enclosure.link) ? n.enclosure.link : (n.thumbnail || "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=600");
+      im.style.cssText = "width:100%;height:170px;object-fit:cover;"; im.onerror = function() { this.style.display = "none"; };
+      var c = document.createElement("div"); c.style.cssText = "padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;";
       var dt = document.createElement("span"); dt.textContent = n.pubDate ? String(n.pubDate).split(" ").shift() : "Hoje"; dt.style.cssText = "font-size:11px;color:#087b43;font-weight:bold;";
-      var h3 = document.createElement("h3"); h3.textContent = n.title; h3.setAttribute("data-nidx", String(i));
-      h3.style.cssText = "margin:6px 0 10px;font-size:16px;line-height:1.35;cursor:pointer;";
-      h3.onclick = function() { if (typeof window.abrirNoticiaInterna === "function") window.abrirNoticiaInterna(parseInt(this.getAttribute("data-nidx"), 10)); };
-      topo.appendChild(dt); topo.appendChild(h3);
-
-      var botoes = document.createElement("div"); botoes.style.cssText = "display:flex;gap:8px;margin-top:8px;";
-      var btnLer = document.createElement("button"); btnLer.type = "button"; btnLer.textContent = "Ler notícia"; btnLer.setAttribute("data-nidx", String(i));
-      btnLer.style.cssText = "flex:1;background:#087b43;color:#fff;border:none;border-radius:6px;padding:8px;font-weight:bold;cursor:pointer;font-size:13px;";
-      btnLer.onclick = function() { if (typeof window.abrirNoticiaInterna === "function") window.abrirNoticiaInterna(parseInt(this.getAttribute("data-nidx"), 10)); };
-
-      var btnZap = document.createElement("a"); btnZap.textContent = "WhatsApp";
-      btnZap.href = "https://api." + "whatsapp" + ".com/send?text=" + encodeURIComponent(n.title + " - " + (n.link || ""));
-      btnZap.target = "_blank"; btnZap.rel = "noopener";
-      btnZap.style.cssText = "background:#25D366;color:#fff;border-radius:6px;padding:8px 10px;text-decoration:none;font-weight:bold;font-size:13px;";
-
-      botoes.appendChild(btnLer); botoes.appendChild(btnZap);
-      corpo.appendChild(topo); corpo.appendChild(botoes);
-      art.appendChild(corpo); grade.appendChild(art);
+      var h = document.createElement("h3"); h.textContent = n.title; h.style.cssText = "margin:6px 0 10px;font-size:16px;line-height:1.35;";
+      var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;margin-top:8px;";
+      var b = document.createElement("button"); b.type = "button"; b.textContent = "Ler notícia"; b.setAttribute("data-i", String(i));
+      b.style.cssText = "flex:1;background:#087b43;color:#fff;border:none;border-radius:6px;padding:8px;font-weight:bold;cursor:pointer;font-size:13px;";
+      b.onclick = function() { if (window.abrirNoticiaInterna) window.abrirNoticiaInterna(parseInt(this.getAttribute("data-i"), 10)); };
+      var z = document.createElement("a"); z.textContent = "WhatsApp"; z.href = "https://api." + "whatsapp" + ".com/send?text=" + encodeURIComponent(n.title + " - " + (n.link || "")); z.target = "_blank"; z.rel = "noopener";
+      z.style.cssText = "background:#25D366;color:#fff;border-radius:6px;padding:8px 10px;text-decoration:none;font-weight:bold;font-size:13px;";
+      row.appendChild(b); row.appendChild(z); c.appendChild(dt); c.appendChild(h); c.appendChild(row); a.appendChild(im); a.appendChild(c); g.appendChild(a);
     }
   }
 
-  function inserirCardsMelhoresMomentos() {
-    var ant1 = document.getElementById("gradeVideosCorrigidaFut"); if (ant1) ant1.remove();
-    var ant2 = document.getElementById("gradeMelhoresMomentosFut"); if (ant2) ant2.remove();
+  function renderVideosGe(itens) {
+    var a1 = document.getElementById("gradeVideosCorrigidaFut"); if (a1) a1.remove();
+    var a2 = document.getElementById("gradeMelhoresMomentosFut"); if (a2) a2.remove();
     if (!document.getElementById("cssVideosFut")) {
       var st = document.createElement("style"); st.id = "cssVideosFut";
-      st.textContent = "body.fut-dark .card-video-fut,body.fut-dark .card-noticia-fut{background:#262a31!important;border-color:#3a3f4b!important;color:#f0f2f5!important}.card-video-fut{text-decoration:none!important}";
+      st.textContent = "body.fut-dark .card-video-fut,body.fut-dark .card-noticia-fut{background:#262a31!important;border-color:#3a3f4b!important;color:#f0f2f5!important}";
       document.head.appendChild(st);
     }
     var alvo = null, hs = document.querySelectorAll("h1, h2, h3, h4");
-    for (var i = 0; i < hs.length; i++) {
-      var h = hs.item(i);
-      if (h.closest && h.closest("article")) continue;
-      if ((h.textContent || "").toLowerCase().indexOf("melhores momentos") !== -1) { alvo = h; break; }
-    }
+    for (var i = 0; i < hs.length; i++) if ((hs.item(i).textContent || "").toLowerCase().indexOf("melhores momentos") !== -1) { alvo = hs.item(i); break; }
     if (!alvo || !alvo.parentNode) return;
     if (alvo.parentNode.children.length <= 2 && alvo.parentNode.id !== "boxPrincipalFutNews") alvo = alvo.parentNode;
-
-    var cur = alvo.nextElementSibling, inserirDepois = alvo;
+    var cur = alvo.nextElementSibling;
     while (cur && cur.tagName !== "H1" && cur.tagName !== "H2" && cur.tagName !== "H3" && cur.tagName !== "H4" && cur.id !== "boxPrincipalFutNews") {
-      var prox = cur.nextElementSibling;
-      if (cur.tagName === "IFRAME" || cur.querySelector("iframe") || (cur.textContent || "").trim() === "") cur.style.display = "none";
-      else if (cur.tagName === "P") inserirDepois = cur;
-      cur = prox;
+      var p = cur.nextElementSibling; if (cur.tagName === "IFRAME" || cur.querySelector("iframe")) cur.style.display = "none"; cur = p;
     }
-
-    var lista = new Array(
-      { id: "zhEWqfP6V_w", tit: "Melhores Momentos: Argentina x França (Final)", sub: "FIFA Oficial • Tocar Vídeo" },
-      { id: "u_282m6W5oI", tit: "Brasil 4 x 1 Coreia do Sul — Show de Gols", sub: "FIFA Oficial • Tocar Vídeo" },
-      { id: "89p9qE4W4sY", tit: "Top Golaços e Grandes Lances da Copa", sub: "FIFA Oficial • Tocar Vídeo" }
-    );
-
-    var grid = document.createElement("div"); grid.id = "gradeMelhoresMomentosFut";
-    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0 20px;width:100%;";
-
-    for (var v = 0; v < lista.length; v++) {
-      var vd = lista.slice(v, v + 1).shift();
-      var card = document.createElement("a"); card.className = "card-video-fut";
-      card.href = "https://www.youtube.com/watch?v=" + vd.id; card.target = "_blank"; card.rel = "noopener";
-      card.style.cssText = "display:block;color:#111;background:#f8faf9;border:1px solid #dce5e0;border-radius:10px;overflow:hidden;";
-      var thumb = document.createElement("div"); thumb.style.cssText = "position:relative;aspect-ratio:16/9;min-height:140px;background:linear-gradient(135deg,#087b43,#043b20);";
-      var img = document.createElement("img"); img.src = "https://i.ytimg.com/vi/" + vd.id + "/mqdefault.jpg"; img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;"; img.onerror = function() { this.style.display = "none"; };
-      var ov = document.createElement("div"); ov.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.32);";
-      var pl = document.createElement("span"); pl.textContent = "▶"; pl.style.cssText = "width:46px;height:46px;border-radius:50%;background:#ff0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;";
-      ov.appendChild(pl); thumb.appendChild(img); thumb.appendChild(ov);
-      var info = document.createElement("div"); info.style.cssText = "padding:10px 12px;";
-      var stg = document.createElement("strong"); stg.textContent = vd.tit; stg.style.cssText = "display:block;font-size:14px;margin-bottom:3px;";
-      var sp = document.createElement("span"); sp.textContent = vd.sub; sp.style.cssText = "font-size:12px;opacity:0.75;";
-      info.appendChild(stg); info.appendChild(sp); card.appendChild(thumb); card.appendChild(info); grid.appendChild(card);
+    var g = document.createElement("div"); g.id = "gradeMelhoresMomentosFut";
+    g.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 20px;";
+    for (var v = 0; v < 6 && v < itens.length; v++) {
+      var vd = itens.slice(v, v + 1).shift(), id = vd.link && vd.link.indexOf("v=") !== -1 ? vd.link.split("v=").pop().split("&").shift() : "";
+      var card = document.createElement("a"); card.className = "card-video-fut"; card.href = vd.link; card.target = "_blank"; card.rel = "noopener";
+      card.style.cssText = "display:block;text-decoration:none;color:#111;background:#f8faf9;border:1px solid #dce5e0;border-radius:10px;overflow:hidden;";
+      var tb = document.createElement("div"); tb.style.cssText = "position:relative;aspect-ratio:16/9;background:#087b43;";
+      var im = document.createElement("img"); im.src = id ? ("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg") : "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600";
+      im.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;"; im.onerror = function() { this.style.display = "none"; };
+      var pl = document.createElement("span"); pl.textContent = "▶"; pl.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#087b43;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;";
+      tb.appendChild(im); tb.appendChild(pl);
+      var inf = document.createElement("div"); inf.style.cssText = "padding:10px;font-weight:bold;font-size:14px;"; inf.textContent = vd.title;
+      card.appendChild(tb); card.appendChild(inf); g.appendChild(card);
     }
-    inserirDepois.parentNode.insertBefore(grid, inserirDepois.nextSibling);
+    alvo.parentNode.insertBefore(g, alvo.nextSibling);
   }
 
+  window.carregarVideosReaisGe = function(d) { if (d && d.items && d.items.length) { window.vGeOk = true; renderVideosGe(d.items); } };
+
   window.addEventListener("load", function() {
-    setTimeout(inserirCardsMelhoresMomentos, 600);
-    setInterval(garantirDozeNoticiasFut, 1800);
+    var s1 = document.createElement("script"); s1.src = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://ge.globo.com/rss/ge/futebol/brasileirao-serie-a/") + "&callback=carregarMaisNoticiasGe"; document.body.appendChild(s1);
+    var s2 = document.createElement("script"); s2.src = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://www.youtube.com/feeds/videos.xml?channel_id=UCgCKagVhzGnZcuP9bSMgMCg") + "&callback=carregarVideosReaisGe"; document.body.appendChild(s2);
+    setTimeout(function() { if (!window.vGeOk) renderVideosGe(new Array({ title: "Melhores Momentos: Argentina x França — FIFA", link: "https://www.youtube.com/watch?v=zhEWqfP6V_w" }, { title: "Brasil 4 x 1 Coreia do Sul — Show de Gols", link: "https://www.youtube.com/watch?v=u_282m6W5oI" }, { title: "Gols e Lances do Brasileirão — ge", link: "https://www.youtube.com/@geglobo/videos" }, { title: "Melhores Momentos da Rodada — ge", link: "https://ge.globo.com/futebol/video/" }, { title: "Compactos e Golaços — CazéTV", link: "https://www.youtube.com/@CazeTV/videos" }, { title: "Grandes Finais e Lances — FIFA", link: "https://www.youtube.com/@fifa/videos" })); }, 3000);
+    var t = 0, tm = setInterval(function() { garantirDozeNoticiasFut(); if (++t > 12) clearInterval(tm); }, 1000);
   });
 </script>
 </body></html>
