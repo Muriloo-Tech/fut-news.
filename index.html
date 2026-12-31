@@ -1503,4 +1503,60 @@ document.addEventListener('click', event => {
     setTimeout(corrigirVideosFutNews, 1800);
   });
 </script>
+  <script>
+  function inserirCardsMelhoresMomentos() {
+    if (document.getElementById("gradeMelhoresMomentosFut")) return;
+    var ant = document.getElementById("gradeVideosCorrigidaFut"); if (ant) ant.remove();
+    if (!document.getElementById("cssVideosFut")) {
+      var st = document.createElement("style"); st.id = "cssVideosFut";
+      st.textContent = "body.fut-dark .card-video-fut{background:#262a31!important;border-color:#3a3f4b!important;color:#f0f2f5!important}.card-video-fut{text-decoration:none!important}";
+      document.head.appendChild(st);
+    }
+    var alvo = null, hs = document.querySelectorAll("h1, h2, h3, h4");
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs.item(i);
+      if (h.closest && h.closest("article")) continue;
+      if ((h.textContent || "").toLowerCase().indexOf("melhores momentos") !== -1) { alvo = h; break; }
+    }
+    if (!alvo || !alvo.parentNode) return;
+    if (alvo.parentNode.children.length <= 2 && alvo.parentNode.id !== "boxPrincipalFutNews") alvo = alvo.parentNode;
+
+    var cur = alvo.nextElementSibling, inserirDepois = alvo;
+    while (cur && cur.tagName !== "H1" && cur.tagName !== "H2" && cur.tagName !== "H3" && cur.tagName !== "H4" && cur.id !== "boxPrincipalFutNews") {
+      var prox = cur.nextElementSibling;
+      if (cur.tagName === "IFRAME" || cur.querySelector("iframe") || (cur.textContent || "").trim() === "") cur.style.display = "none";
+      else if (cur.tagName === "P") inserirDepois = cur;
+      cur = prox;
+    }
+
+    var lista = new Array(
+      { q: "gols+da+rodada+brasileirao+hoje", tit: "Gols da Rodada do Brasileirão", sub: "Melhores Momentos", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600" },
+      { q: "top+golacos+futebol+brasileiro", tit: "Top Golaços da Temporada", sub: "Lances e Gols", img: "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?w=600" },
+      { q: "melhores+momentos+futebol+brasileiro+ontem+hoje", tit: "Melhores Momentos dos Jogos", sub: "Compactos e Gols", img: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600" }
+    );
+
+    var grid = document.createElement("div"); grid.id = "gradeMelhoresMomentosFut";
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0 20px;width:100%;";
+
+    for (var v = 0; v < lista.length; v++) {
+      var vd = lista.slice(v, v + 1).shift();
+      var card = document.createElement("a"); card.className = "card-video-fut";
+      card.href = "https://www.youtube.com/results?search_query=" + vd.q; card.target = "_blank"; card.rel = "noopener";
+      card.style.cssText = "display:block;color:#111;background:#f8faf9;border:1px solid #dce5e0;border-radius:10px;overflow:hidden;";
+      var thumb = document.createElement("div"); thumb.style.cssText = "position:relative;aspect-ratio:16/9;min-height:140px;background:linear-gradient(135deg,#087b43,#043b20);";
+      var img = document.createElement("img"); img.src = vd.img; img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;"; img.onerror = function() { this.style.display = "none"; };
+      var ov = document.createElement("div"); ov.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.32);";
+      var pl = document.createElement("span"); pl.textContent = "▶"; pl.style.cssText = "width:46px;height:46px;border-radius:50%;background:#ff0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;";
+      ov.appendChild(pl); thumb.appendChild(img); thumb.appendChild(ov);
+      var info = document.createElement("div"); info.style.cssText = "padding:10px 12px;";
+      var stg = document.createElement("strong"); stg.textContent = vd.tit; stg.style.cssText = "display:block;font-size:14px;margin-bottom:3px;";
+      var sp = document.createElement("span"); sp.textContent = vd.sub + " • Assistir no YouTube"; sp.style.cssText = "font-size:12px;opacity:0.75;";
+      info.appendChild(stg); info.appendChild(sp); card.appendChild(thumb); card.appendChild(info); grid.appendChild(card);
+    }
+    inserirDepois.parentNode.insertBefore(grid, inserirDepois.nextSibling);
+  }
+
+  inserirCardsMelhoresMomentos();
+  window.addEventListener("load", function() { setTimeout(inserirCardsMelhoresMomentos, 500); setTimeout(inserirCardsMelhoresMomentos, 1800); });
+</script>
 </body></html>
